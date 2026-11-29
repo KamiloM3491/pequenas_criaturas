@@ -11,12 +11,16 @@ error_reporting(E_ALL);
 // Esto debe estar antes de la clase para que las clases de Dompdf se carguen correctamente
 require_once __DIR__ . '/../lib/dompdf/autoload.inc.php';  
 
-// define('RECURSOS_UPLOAD_PDF', PROYECTO . 'vista/uploads/certificados');
+// define('RECURSOS_UPLOAD_PDF', PROYECTO . 'vista/uploads/reportes');
 
 
 use control\Sesion;
 use modelo\dao\PrincipalDAO;
 use modelo\dao\UsuarioDAO;
+use modelo\dao\ProductoDAO;
+use modelo\dao\PedidoDAO;
+use modelo\dao\DetallePedidoDAO;
+use modelo\dao\PagoDAO;
 use PDO;
 
 use Dompdf\Dompdf;  
@@ -27,12 +31,20 @@ class UsuarioControl extends Sesion
 {
 
     private $usuarioDAO;
+    private $productoDAO;
+    private $pedidoDAO;
+    private $detallePedidoDAO;
+    private $pagoDAO;
     private $principalDAO;
 
     public function __construct(&$cnn)
     {
         parent::__construct($cnn);
         $this->usuarioDAO = new UsuarioDAO($cnn, 'usuario');
+        $this->productoDAO = new ProductoDAO($cnn, 'producto');
+        $this->pedidoDAO = new PedidoDAO($cnn, 'pedido');
+        $this->detallePedidoDAO = new DetallePedidoDAO($cnn, 'detallepedido');
+        $this->pagoDAO = new PagoDAO($cnn, 'pago');
         $this->principalDAO = new PrincipalDAO($cnn, 'recursos_principal');
     }
 
@@ -58,7 +70,7 @@ class UsuarioControl extends Sesion
             header('Location: ' . VISTA_PERFIL_USER['url']);
             return;
         } else {
-            header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
             return;
         }
     }
@@ -102,297 +114,257 @@ class UsuarioControl extends Sesion
     {
         if ($_SESSION['usuario']->getIdRol() == 1) {
             // $usuario = $_SESSION['usuario']->getNombre();
+            // INFORMACIÓN DE USUARIOS
+            $totalClientes = $this->usuarioDAO->contarUsuariosPorRol(2);
+            // var_dump($totalClientes);
+            $usuariosClientes = $this->usuarioDAO->obtenerUsuariosPorRol(2);
+            // var_dump($usuariosClientes);
+            // INFORMACIÓN DE PRODUCTOS
+            $totalProductos = $this->productoDAO->contarProductos();
+            // var_dump($totalProductos);
+            $productos = $this->productoDAO->obtenerProductos();
+            // var_dump($productos);
+            // INFORMACIÓN GENERAL DE PEDIDOS
+            $totalPedidos = $this->pedidoDAO->contarPedidos();
+            // var_dump($totalPedidos);
+            $pedidos = $this->pedidoDAO->obtenerPedidos();
+            // var_dump($pedidos);
+            // PEDIDOS PENDIENTES
+            $totalPedidosPendientes = $this->pedidoDAO->contarPedidosPorEstado('Pendiente');
+            // var_dump($totalPedidosPendientes);
+            $pedidosPendientes = $this->pedidoDAO->obtenerPedidosPorEstado('Pendiente');
+            // var_dump($pedidosPendientes);
+            // PEDIDOS ENVIADOS
+            $totalPedidosEnviados = $this->pedidoDAO->contarPedidosPorEstado('Enviado');
+            // var_dump($totalPedidosEnviados);
+            $pedidosEnviados = $this->pedidoDAO->obtenerPedidosPorEstado('Enviado');
+            // var_dump($pedidosEnviados);
+            // PEDIDOS CANCELADOS
+            $totalPedidosCancelados = $this->pedidoDAO->contarPedidosPorEstado('Cancelado');
+            // var_dump($totalPedidosCancelados);
+            $pedidosCancelados = $this->pedidoDAO->obtenerPedidosPorEstado('Cancelado');
+            // var_dump($pedidosCancelados);
+            // PRODUCTOS DISPONIBLES
+            $totalProductosDisponibles = $this->productoDAO->contarProductosPorEstado('Disponible');
+            // var_dump($totalProductosDisponibles);
+            $productosDisponibles = $this->productoDAO->obtenerProductosPorEstado('Disponible');
+            // var_dump($productosDisponibles);
+            // PRODUCTOS AGOTADOS
+            $totalProductosAgotados = $this->productoDAO->contarProductosPorEstado('Agotado');
+            // var_dump($totalProductosAgotados);
+            $productosAgotados = $this->productoDAO->obtenerProductosPorEstado('Agotado');
+            // var_dump($productosAgotados);
+            // PRODUCTOS INACTIVOS
+            $totalProductosInactivos = $this->productoDAO->contarProductosPorEstado('Inactivo');
+            // var_dump($totalProductosInactivos);
+            $productosInactivos = $this->productoDAO->obtenerProductosPorEstado('Inactivo');
+            // var_dump($productosInactivos);
+            // CATEGORÍAS
+            $totalCategorias = $this->productoDAO->contarCategorias();
+            // var_dump($totalCategorias);
+            // TOTAL DE PRODUCTOS POR CATEGORÍA
+            $productosPorCategoria = $this->productoDAO->obtenerTotalProductosPorCategoria();
+            // var_dump($productosPorCategoria);
+            // // DETALLE DE PRODUCTOS POR CATEGORÍA
+            // $detalleProductosPorCategoria = array();
+            // // var_dump($detalleProductosPorCategoria);
+            // foreach ($productosPorCategoria as $categoria) {
+
+            //     $idCategoria = $categoria['idCategoria'];
+
+            //     $detalleProductosPorCategoria[$idCategoria] =
+            //         $this->productoDAO->obtenerProductosPorCategoria($idCategoria);
+            //         // var_dump($detalleProductosPorCategoria);
+            // }
+            // DETALLE DE PRODUCTOS POR CATEGORÍA
+            $detalleProductosPorCategoria = array();
+
+            foreach ($productosPorCategoria as $categoria) {
+
+                $idCategoria = $categoria['idCategoria'];
+
+                $detalleProductosPorCategoria[$idCategoria] =
+                    $this->productoDAO->obtenerProductosPorCategoria($idCategoria);
+
+                // echo "<pre>";
+                // echo "Productos de la categoría: " . $categoria['nombreDescripcion'] . "\n";
+
+                if (!empty($detalleProductosPorCategoria[$idCategoria])) {
+                    // var_dump($detalleProductosPorCategoria[$idCategoria]);
+                } else {
+                    echo "No hay productos registrados en esta categoría.";
+                }
+
+                // echo "</pre>";
+            }
+
+            // PRODUCTOS CON STOCK BAJO
+            $totalProductosStockBajo = $this->productoDAO->contarProductosStockBajo();
+            // var_dump($totalProductosStockBajo);
+            $productosStockBajo = $this->productoDAO->obtenerProductosStockBajo();
+            // var_dump($productosStockBajo);
+
+            // INFORMACIÓN DE VENTAS
+            // VENTAS DEL DÍA ACTUAL
+            $totalVentasDiaActual = $this->pagoDAO->contarVentasDiaActual();
+            // var_dump($totalVentasDiaActual);
+            $ventasDiaActual = $this->pagoDAO->obtenerVentasDiaActual();
+            // var_dump($ventasDiaActual);
+
+            // VENTAS DEL MES ACTUAL
+            $totalVentasMesActual = $this->pagoDAO->contarVentasMesActual();
+            // var_dump($totalVentasMesActual);
+            $ventasMesActual = $this->pagoDAO->obtenerVentasMesActual();
+            // var_dump($ventasMesActual);
+            // VENTAS DEL AÑO ACTUAL
+            $totalVentasAnioActual = $this->pagoDAO->contarVentasAnioActual();
+            // var_dump($totalVentasAnioActual);
+            $ventasAnioActual = $this->pagoDAO->obtenerVentasAnioActual();
+            // var_dump($ventasAnioActual);
+
+            // PEDIDOS RECIENTES
+            $pedidosRecientes = $this->pedidoDAO->obtenerPedidosRecientes();
+            // var_dump PEDIDOS RECIENTES
+            // echo "<pre>";
+            // var_dump($pedidosRecientes);
+            // echo "</pre>";
+
+            // INFORMACIÓN DE PRODUCTOS EN PEDIDOS
+            // PRODUCTOS VENDIDOS CON PAGO APROBADO
+            $totalProductosVendidosAprobados = $this->detallePedidoDAO->contarProductosVendidosAprobados();
+            // var_dump($totalProductosVendidosAprobados);
+            $productosVendidosAprobados = $this->detallePedidoDAO->obtenerProductosVendidosAprobados();
+            // var_dump($productosVendidosAprobados);
+
+            // PRODUCTOS EN PEDIDOS CON PAGO PENDIENTE
+            $totalProductosPendientesPago = $this->detallePedidoDAO->contarProductosPendientesPago();
+            // var_dump($totalProductosPendientesPago);
+            $productosPendientesPago = $this->detallePedidoDAO->obtenerProductosPendientesPago();
+            // var_dump($productosPendientesPago);
+
+            // TOTAL GENERAL DE PRODUCTOS EN PEDIDOS
+            $totalProductosEnPedidos = $this->detallePedidoDAO->contarTotalProductosEnPedidos();
+            // var_dump($totalProductosEnPedidos);
+            $productosEnPedidos = $this->detallePedidoDAO->obtenerTotalProductosEnPedidos();
+            // var_dump($productosEnPedidos);
+
             include RUTA_PRINCIPAL . '/vista/principalAdmin.php';
         } else {
-            header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
         }
     }
 
-    
 
-    function consultarUsuarios() {
-        // Verificar si el usuario tiene el rol necesario para acceder
+    function consultarUsuarios()
+    {
         if ($_SESSION['usuario']->getIdRol() == 1) {
-            // Obtener el total de usuarios registrados
-            $totalUsuarios = $this->usuarioDAO->obtenerTotalUsuarios();
-    
-            // Obtener los usuarios con id_rol = 2
-            $id_rol = 2;
-            $usuariosRolDos = $this->usuarioDAO->obtenerUsuariosPorRol($id_rol);
 
-            // Renderizar la vista y pasar los datos necesarios
-            include RUTA_PRINCIPAL . '/vista/listarUsuarios.php';
+            // Consultar total de clientes
+            $idRol = 2;
+            $totalUsuarios = $this->usuarioDAO->contarUsuariosPorRol($idRol);
+
+            // Consultar información de todos los clientes
+            $usuariosRolDos = $this->usuarioDAO->obtenerUsuariosPorRol($idRol);
+
+            // Cargar vista
+            include RUTA_PRINCIPAL . '/vista/listarClientes.php';
+
         } else {
-            // Redirigir si el usuario no tiene permisos
-            header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
+
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            exit();
         }
     }
 
-    // function consultarPreguntas() {
+    
+
+    // function consultarUsuarios() {
+    //     // Verificar si el usuario tiene el rol necesario para acceder
     //     if ($_SESSION['usuario']->getIdRol() == 1) {
+    //         // Obtener el total de usuarios registrados
+    //         $totalUsuarios = $this->usuarioDAO->obtenerTotalUsuarios();
+    
+    //         // Obtener los usuarios con id_rol = 2
+    //         $id_rol = 2;
+    //         $usuariosRolDos = $this->usuarioDAO->obtenerUsuariosPorRol($id_rol);
 
-    //         $tecnologias = $this->consultarTecnologiasAdmin();
-
-    //         $tecnologiasConPreguntas = $this->consultarTecnologiasConPreguntas();
-
-    //         include RUTA_PRINCIPAL . '/vista/listarPreguntas.php';
+    //         // Renderizar la vista y pasar los datos necesarios
+    //         include RUTA_PRINCIPAL . '/vista/listarUsuarios.php';
     //     } else {
+    //         // Redirigir si el usuario no tiene permisos
     //         header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
     //     }
     // }
 
-    // function consultarPruebas() {
-    //     if ($_SESSION['usuario']->getIdRol() == 1) {
+    // VISTA REGISTRAR PRODUCTOS
+    function vistaRegistrarProductos()
+    {
+        if ($_SESSION['usuario']->getIdRol() == 1) {
 
-    //         $detallesPruebas = $this->consultarPruebasConDetalles();
+            include RUTA_PRINCIPAL . '/vista/registrarProductos.php';
 
-    //         $detallesEstadoPruebas = $this->consultarEstadoPruebas();
+        } else {
 
-    //         include RUTA_PRINCIPAL . '/vista/listarPruebas.php';
-    //     } else {
-    //         header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
-    //     }
-    // }
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
+    }
 
-    // function consultarCertificados() {
-    //     if ($_SESSION['usuario']->getIdRol() == 1) {
+    // LISTAR PRODUCTOS
+    function listarProductos()
+    {
+        if ($_SESSION['usuario']->getIdRol() == 1) {
 
-    //         $usuariosCertificados = $this->consultarUsuariosCertificados();
+            include RUTA_PRINCIPAL . '/vista/consultarProductos.php';
 
-    //         $todosCertificados = $this->consultarTodosLosCertificados();
+        } else {
 
-    //         include RUTA_PRINCIPAL . '/vista/listarCertificados.php';
-    //     } else {
-    //         header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
-    //     }
-    // }
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
+    }
 
+    // VISTA CALCULADORA DE COSTOS
+    function vistaCalcularCostos()
+    {
+        if ($_SESSION['usuario']->getIdRol() == 1) {
 
-    // function consultarTecnologiasAdmin() {
-    //     // Obtener las tecnologías desde el DAO
-    //     $tecnologias = $this->usuarioDAO->obtenerTecnologiasPorCategoriaIT();
-    
-    //     // Inicializamos un array para organizar los datos
-    //     $tecnologiasAgrupadas = [];
-    //     $cantidadCategoriasIT = 0;
-    
-    //     // Recorremos las tecnologías y las agrupamos por categoría IT
-    //     foreach ($tecnologias as $tecnologia) {
-    //         // Si no existe la categoría en el array, la inicializamos
-    //         if (!isset($tecnologiasAgrupadas[$tecnologia['categoria_IT']])) {
-    //             $tecnologiasAgrupadas[$tecnologia['categoria_IT']] = [
-    //                 'categoria_IT' => $tecnologia['categoria_IT'],
-    //                 'cantidadNombreCategoria' => 0,
-    //                 'tecnologias' => []
-    //             ];
-    //             // Aumentamos la cantidad de categorías IT
-    //             $cantidadCategoriasIT++;
-    //         }
-    
-    //         // Añadimos la tecnología a la categoría correspondiente
-    //         $tecnologiasAgrupadas[$tecnologia['categoria_IT']]['tecnologias'][] = $tecnologia['nombre_tecnologia'];
-    //         // Aumentamos el contador de tecnologías por categoría
-    //         $tecnologiasAgrupadas[$tecnologia['categoria_IT']]['cantidadNombreCategoria']++;
-    //     }
-    
-    //     // Retornamos la cantidad de categorías y las tecnologías agrupadas
-    //     return [
-    //         'cantidadCategoriasIT' => $cantidadCategoriasIT,
-    //         'tecnologiasYCategorias' => $tecnologiasAgrupadas
-    //     ];
-    // }
+            include RUTA_PRINCIPAL . '/vista/calcularCostos.php';
 
+        } else {
 
-    // // Método para obtener las tecnologías con preguntas
-    // function consultarTecnologiasConPreguntas() {
-    //     // Obtener las tecnologías con sus preguntas desde el DAO
-    //     $tecnologiasConPreguntas = $this->usuarioDAO->obtenerTecnologiasConPreguntasPorCategoriaIT();
-    
-    //     // Inicializamos un array para organizar los datos
-    //     $tecnologiasAgrupadas = [];
-    //     $cantidadCategoriasIT = 0;
-    
-    //     // Recorremos las tecnologías y las agrupamos por categoría IT
-    //     foreach ($tecnologiasConPreguntas as $tecnologia) {
-    //         // Si no existe la categoría en el array, la inicializamos
-    //         if (!isset($tecnologiasAgrupadas[$tecnologia['categoria_IT']])) {
-    //             $tecnologiasAgrupadas[$tecnologia['categoria_IT']] = [
-    //                 'categoria_IT' => $tecnologia['categoria_IT'],
-    //                 'cantidadNombreCategoria' => 0,
-    //                 'tecnologias' => []
-    //             ];
-    //             // Aumentamos la cantidad de categorías IT
-    //             $cantidadCategoriasIT++;
-    //         }
-    
-    //         // Añadimos la tecnología a la categoría correspondiente
-    //         $tecnologiasAgrupadas[$tecnologia['categoria_IT']]['tecnologias'][] = [
-    //             'nombre_tecnologia' => $tecnologia['nombre_tecnologia'],
-    //             'total_preguntas' => $tecnologia['total_preguntas'],
-    //             'total_preguntas_basico' => $tecnologia['total_preguntas_basico'],
-    //             'total_preguntas_medio' => $tecnologia['total_preguntas_medio'],
-    //             'total_preguntas_avanzado' => $tecnologia['total_preguntas_avanzado'],
-    //         ];
-    //         // Aumentamos el contador de tecnologías por categoría
-    //         $tecnologiasAgrupadas[$tecnologia['categoria_IT']]['cantidadNombreCategoria']++;
-    //     }
-    
-    //     // Retornamos la cantidad de categorías y las tecnologías agrupadas
-    //     return [
-    //         'cantidadCategoriasIT' => $cantidadCategoriasIT,
-    //         'tecnologiasYCategorias' => $tecnologiasAgrupadas
-    //     ];
-    // }
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
+    }
 
+    // VISTA GESTIÓN DE PEDIDOS
+    function vistaGestionPedidos()
+    {
+        if ($_SESSION['usuario']->getIdRol() == 1) {
 
-    // // FUNCIONA DIVINAMENTE
-    // function consultarPruebasConDetalles() {
-    //     // Obtener las pruebas con detalles desde el DAO
-    //     $pruebasConDetalles = $this->usuarioDAO->obtenerPruebasConDetalles();
-        
-    //     // Obtener todas las tecnologías, estados y usuarios
-    //     $tecnologias = $this->usuarioDAO->obtenerTecnologias();
-    //     $estados = $this->usuarioDAO->obtenerEstados();
-    //     $usuarios = $this->usuarioDAO->obtenerUsuarios();
-        
-    //     // Inicializamos un array para organizar los datos
-    //     $pruebasAgrupadas = [];
-    //     $totalPruebasGeneradas = 0;
-    
-    //     // Verificamos si existen pruebas en el resultado
-    //     if (!empty($pruebasConDetalles)) {
-    //         // El total de pruebas generadas se encuentra en cualquier fila (gracias a COUNT OVER())
-    //         $totalPruebasGeneradas = $pruebasConDetalles[0]['total_pruebas'];
-    
-    //         // Recorremos las pruebas y las organizamos en el array
-    //         foreach ($pruebasConDetalles as $prueba) {
-    //             $categoria = $prueba['categoria_IT'];
-    //             $tecnologia = $prueba['nombre_tecnologia'];
-    //             $dificultad = $prueba['dificultad'];
-    
-    //             // Si no existe la categoría en el array, la inicializamos
-    //             if (!isset($pruebasAgrupadas[$categoria])) {
-    //                 $pruebasAgrupadas[$categoria] = [];
-    //             }
-    
-    //             // Si no existe la tecnología dentro de la categoría, la inicializamos
-    //             if (!isset($pruebasAgrupadas[$categoria][$tecnologia])) {
-    //                 $pruebasAgrupadas[$categoria][$tecnologia] = [];
-    //             }
-    
-    //             // Si no existe la dificultad dentro de la tecnología, la inicializamos en 0
-    //             if (!isset($pruebasAgrupadas[$categoria][$tecnologia][$dificultad])) {
-    //                 $pruebasAgrupadas[$categoria][$tecnologia][$dificultad] = 0;
-    //             }
-    
-    //             // Incrementamos el total de pruebas para esa categoría, tecnología y dificultad
-    //             $pruebasAgrupadas[$categoria][$tecnologia][$dificultad]++;
-    //         }
-    //     }
-    
-    //     // Aseguramos que todas las categorías y tecnologías estén presentes, incluso si no tienen pruebas
-    //     foreach ($tecnologias as $tecnologia) {
-    //         foreach ($estados as $estado) {
-    //             foreach ($usuarios as $usuario) {
-    //                 $categoria = $tecnologia['categoria_IT'];  // Asegúrate de que esta columna exista en la tabla de tecnología o usa la que corresponda
-    
-    //                 // Si no existe la categoría en el array, la inicializamos
-    //                 if (!isset($pruebasAgrupadas[$categoria])) {
-    //                     $pruebasAgrupadas[$categoria] = [];
-    //                 }
-    
-    //                 // Si no existe la tecnología dentro de la categoría, la inicializamos
-    //                 if (!isset($pruebasAgrupadas[$categoria][$tecnologia['nombre_tecnologia']])) {
-    //                     $pruebasAgrupadas[$categoria][$tecnologia['nombre_tecnologia']] = [];
-    //                 }
-    
-    //                 // Aseguramos que haya campos para las dificultades
-    //                 foreach (['Básico', 'Medio', 'Avanzado'] as $dificultad) {
-    //                     if (!isset($pruebasAgrupadas[$categoria][$tecnologia['nombre_tecnologia']][$dificultad])) {
-    //                         $pruebasAgrupadas[$categoria][$tecnologia['nombre_tecnologia']][$dificultad] = 0;
-    //                     }
-    //                 }
-    //             }
-    //         }
-    //     }
-    
-    //     // Retornamos el total de pruebas generadas y los datos organizados por categoría, tecnología y dificultad
-    //     return [
-    //         'totalPruebasGeneradas' => $totalPruebasGeneradas,
-    //         'pruebasAgrupadas' => $pruebasAgrupadas
-    //     ];
-    // }
+            include RUTA_PRINCIPAL . '/vista/gestionPedidos.php';
 
+        } else {
 
-    // function consultarEstadoPruebas() {
-    //     // Obtener los estados desde la base de datos
-    //     $estados = $this->usuarioDAO->obtenerEstados();
-    //     $pruebasConDetalles = $this->usuarioDAO->obtenerPruebasConDetalles();
-    
-    //     // Crear un array con los estados como claves
-    //     $estadoPruebas = [];
-    //     foreach ($estados as $estado) {
-    //         $estadoPruebas[$estado['nombre_estado']] = 0;
-    //     }
-    
-    //     // Inicializar pruebas agrupadas
-    //     $pruebasAgrupadas = [];
-    //     $totalPruebasGeneradas = $pruebasConDetalles[0]['total_pruebas'] ?? 0;
-    
-    //     // Procesar las pruebas
-    //     foreach ($pruebasConDetalles as $prueba) {
-    //         $categoria = $prueba['categoria_IT'];
-    //         $tecnologia = $prueba['nombre_tecnologia'];
-    //         $dificultad = $prueba['dificultad'];
-    //         $estado = $prueba['nombre_estado'];
-    
-    //         // Inicializar el array de pruebas agrupadas si es necesario
-    //         if (!isset($pruebasAgrupadas[$categoria])) {
-    //             $pruebasAgrupadas[$categoria] = [];
-    //         }
-    
-    //         if (!isset($pruebasAgrupadas[$categoria][$tecnologia])) {
-    //             $pruebasAgrupadas[$categoria][$tecnologia] = [];
-    //         }
-    
-    //         if (!isset($pruebasAgrupadas[$categoria][$tecnologia][$dificultad])) {
-    //             $pruebasAgrupadas[$categoria][$tecnologia][$dificultad] = [
-    //                 'detalles' => []
-    //             ];
-    //             // Agregar el conteo por estado de manera dinámica
-    //             foreach ($estadoPruebas as $key => $value) {
-    //                 $pruebasAgrupadas[$categoria][$tecnologia][$dificultad][$key] = 0;
-    //             }
-    //         }
-    
-    //         // Contar el estado
-    //         if (isset($pruebasAgrupadas[$categoria][$tecnologia][$dificultad][$estado])) {
-    //             $pruebasAgrupadas[$categoria][$tecnologia][$dificultad][$estado]++;
-    //         }
-    
-    //         // Almacenar detalles de la prueba
-    //         $pruebasAgrupadas[$categoria][$tecnologia][$dificultad]['detalles'][] = [
-    //             'id_prueba' => $prueba['id_prueba'],
-    //             'usuario' => $prueba['nombre'],
-    //             'usuario_apellido' => $prueba['apellido'],
-    //             'estado' => $estado,
-    //             'fecha_creacion' => $prueba['fecha_generacion'],
-    //             'fecha_presentacion' => $prueba['fecha_presentacion']
-    //         ];
-    //     }
-    
-    //     return [
-    //         'totalPruebasGeneradas' => $totalPruebasGeneradas,
-    //         'estadoPruebas' => $estadoPruebas,
-    //         'pruebasAgrupadas' => $pruebasAgrupadas
-    //     ];
-    // }
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
+    }
 
-    
-    
+    // VISTA GENERAR REPORTES
+    function vistaGenerarReportes()
+    {
+        if ($_SESSION['usuario']->getIdRol() == 1) {
 
+            include RUTA_PRINCIPAL . '/vista/generarReportes.php';
 
+        } else {
 
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
+    }
 
     // FLUJO USUARIO
     function vistaRegistrarUsuario()
@@ -436,63 +408,18 @@ class UsuarioControl extends Sesion
         include RUTA_PRINCIPAL . '/vista/principalCliente.php';
     }
 
-    // // FUNCIONA PARA AJUSTAR CON CARRITO
-    // function vistaPerfilUser()
-    // {
-    //     if ($_SESSION['usuario']->getIdRol() == 2) {
-    //         // Obtener los datos de la base de datos
-    //         $listaTechs = $this->usuarioDAO->consultarTecnologiasPorCategoria();
     
-    //         // Agrupar tecnologías por categoría
-    //         $categoriasAgrupadas = [];
-    //         foreach ($listaTechs as $tech) {
-    //             $categoria = $tech->categoria_IT;
-    
-    //             // Si la categoría no existe en el array, la creamos
-    //             if (!isset($categoriasAgrupadas[$categoria])) {
-    //                 $categoriasAgrupadas[$categoria] = [];
-    //             }
-    
-    //             // Añadir la tecnología bajo la categoría correspondiente
-    //             $categoriasAgrupadas[$categoria][] = $tech;
-    //         }
-
-    //         // Consulta para verificar si el usuario tiene una prueba generada
-    //         $id_usuario = $_SESSION['usuario']->getIdUsuario();
-    //         $existePrueba = $this->usuarioDAO->verificarExistenciaPrueba($id_usuario);
-
-    //         // Organizar las preguntas por id_prueba
-    //         $preguntasPrueba = [];
-    //         if ($existePrueba) {
-    //             foreach ($existePrueba as $prueba) {
-    //                 $id_tecnologia = $prueba->id_tecnologia;
-    //                 $dificultad = $prueba->dificultad;
-    //                 $preguntasPrueba[$prueba->id_prueba] = $this->usuarioDAO->obtenerPreguntasPruebaUser($id_tecnologia, $dificultad);
-    //             }
-    //         }
-    
-    //         // Pasar las categorías agrupadas a la vista
-    //         include RUTA_PRINCIPAL . '/vista/miPerfil.php';
-
-    //     } else {
-    //         header('Location: ' . VISTA_REGISTRAR_PRODUCTOS['url']);
-    //         // echo('error');
-    //     }
-    // }
-
     function vistaPerfilUser()
-{
-    if ($_SESSION['usuario']->getIdRol() == 2) {
-        $id_usuario = $_SESSION['usuario']->getIdUsuario();
+    {
+        if ($_SESSION['usuario']->getIdRol() == 2) {
+            $id_usuario = $_SESSION['usuario']->getIdUsuario();
 
-        include RUTA_PRINCIPAL . '/vista/miPerfil.php';
-    } else {
-        header('Location: ' . PRINCIPAL_CLIENTE['url']);
-        return;
+            include RUTA_PRINCIPAL . '/vista/miPerfil.php';
+        } else {
+            header('Location: ' . PRINCIPAL_CLIENTE['url']);
+            return;
+        }
     }
-}
 
-
-    
         
 }

@@ -55,85 +55,32 @@ define('LISTAR_USUARIOS', array(
     'url' => URL_PRINCIPAL . '/admin/consultar-usuarios'
 ));
 
-// // HACE PARTE DEL FLUJO DEL ADMIN
-// define('VISTA_REGISTRAR_CATEGORIAS', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'vistaRegistrarCategorias',
-//     'url' => URL_PRINCIPAL . '/admin/registrar-categoria'
-// ));
+// FLUJO CATEGORIA
+define('VISTA_REGISTRAR_CATEGORIAS', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'vistaRegistrarCategorias',
+    'url' => URL_PRINCIPAL . '/admin/registrar-categoria'
+));
 
-// define('REGISTRAR_CATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'registrarCategoria',
-//     'url' => URL_PRINCIPAL . '/admin/registrar-categoria/guardar'
-// ));
+define('REGISTRAR_CATEGORIA', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'registrarCategoria',
+    'url' => URL_PRINCIPAL . '/admin/registrar-categoria/guardar'
+));
 
-// define('REGISTRAR_SUBCATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'registrarSubcategoria',
-//     'url' => URL_PRINCIPAL . '/admin/registrar-subcategoria/guardar'
-// ));
+define('LISTAR_CATEGORIAS', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'vistaConsultarCategorias',
+    'url' => URL_PRINCIPAL . '/admin/listar-categorias'
+));
 
-// define('LISTAR_CATEGORIAS', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'vistaConsultarCategorias',
-//     'url' => URL_PRINCIPAL . '/admin/listar-categorias'
-// ));
+define('EDITAR_CATEGORIA', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'editarCategoria',
+    'url' => URL_PRINCIPAL . '/admin/consultar-categoria/editar/guardar'
+));
 
-// define('INACTIVAR_CATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'inactivarCategoria',
-//     'url' => URL_PRINCIPAL . '/admin/listar-categorias/inactivar'
-// ));
-
-// define('ACTIVAR_CATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'activarCategoria',
-//     'url' => URL_PRINCIPAL . '/admin/listar-categorias/activar'
-// ));
-
-// define('INACTIVAR_SUBCATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'inactivarSubcategoria',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-subcategoria/inactivar'
-// ));
-
-// define('ACTIVAR_SUBCATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'activarSubcategoria',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-subcategoria/activar'
-// ));
-
-// define('CONSULTAR_SUBCATEGORIA_ID', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'consultarSubcategoriasID',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-subcategoria/editar'
-// ));
-
-// define('EDITAR_SUBCATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'editarSubcategoria',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-subcategoria/editar/guardar'
-// ));
-
-// define('CONSULTAR_CATEGORIA_ID', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'consultarCategoriaID',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-categoria/editar'
-// ));
-
-// define('CONSULTAR_SUBCATEGORIAS_ID', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'consultarSubcategorias',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-subcategoria'
-// ));
-
-// define('EDITAR_CATEGORIA', array(
-//     'clase' => 'UsuarioControl',
-//     'metodo' => 'editarCategoria',
-//     'url' => URL_PRINCIPAL . '/admin/consultar-categoria/editar/guardar'
-// ));
-
+// FLUJO PRODUCTOS
 define('VISTA_REGISTRAR_PRODUCTOS', array(
     'clase' => 'UsuarioControl',
     'metodo' => 'vistaRegistrarProductos',
@@ -194,6 +141,7 @@ define('INACTIVAR_PRODUCTO_VIDEO', array(
     'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/inactivar'
 ));
 
+// FLUJO MULTIMEDIA
 define('ACTIVAR_PRODUCTO_VIDEO', array(
     'clase' => 'UsuarioControl',
     'metodo' => 'activarProductoVideo',
@@ -233,5 +181,35 @@ define('VISTA_PERFIL_USER', array(
     'clase' => 'UsuarioControl',
     'metodo' => 'vistaPerfilUser',
     'url' => URL_PRINCIPAL . '/mi-perfil'
+));
+
+// FLUJO PEDIDOS ADMIN
+// ==========================================
+// GESTIÓN DE PEDIDOS
+// ==========================================
+define('VISTA_GESTION_PEDIDOS', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'vistaGestionPedidos',
+    'url' => URL_PRINCIPAL . '/admin/gestion-pedidos'
+));
+
+// FLUJO CALCULO COSTOS
+// ==========================================
+// CALCULADORA DE COSTOS
+// ==========================================
+define('VISTA_CALCULAR_COSTOS', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'vistaCalcularCostos',
+    'url' => URL_PRINCIPAL . '/admin/calcular-costos'
+));
+
+// FLUJO REPORTES
+// ==========================================
+// GENERAR REPORTES
+// ==========================================
+define('VISTA_GENERAR_REPORTES', array(
+    'clase' => 'UsuarioControl',
+    'metodo' => 'vistaGenerarReportes',
+    'url' => URL_PRINCIPAL . '/admin/generar-reportes'
 ));
 

@@ -5,6 +5,7 @@ namespace modelo\vo;
 class Pedido {
     private $idPedido;
     private $fechaPedido;
+    private $numeroPedido;
     private $detallePedido;
     private $totalPedido;
     private $idEstadoPedido;
@@ -29,6 +30,17 @@ class Pedido {
     public function setFechaPedido($fechaPedido)
     {
         $this->fechaPedido = $fechaPedido;
+        return $this;
+    }
+
+    public function getNumeroPedido()
+    {
+        return $this->numeroPedido;
+    }
+
+    public function setNumeroPedido($numeroPedido)
+    {
+        $this->numeroPedido = $numeroPedido;
         return $this;
     }
 

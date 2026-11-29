@@ -5,9 +5,9 @@ namespace modelo\vo;
 class Pago {
     private $idPago;
     private $fechaPago;
-    private $estadoPago;
     private $valorPago;
     private $metodoPago;
+    private $idEstadoPago;
     private $idPedido;
 
     public function getIdPago()
@@ -32,18 +32,6 @@ class Pago {
         return $this;
     }
 
-    public function getEstadoPago()
-    {
-        return $this->estadoPago;
-    }
-
-    public function setEstadoPago($estadoPago)
-    {
-        $this->estadoPago = $estadoPago;
-        return $this;
-    }
-
-
     public function getValorPago()
     {
         return $this->valorPago;
@@ -64,6 +52,17 @@ class Pago {
     public function setMetodoPago($metodoPago)
     {
         $this->metodoPago = $metodoPago;
+        return $this;
+    }
+
+    public function getIdEstadoPago()
+    {
+        return $this->idEstadoPago;
+    }
+
+    public function setIdEstadoPago($idEstadoPago)
+    {
+        $this->idEstadoPago = $idEstadoPago;
         return $this;
     }
 

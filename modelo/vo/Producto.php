@@ -9,6 +9,7 @@ class Producto {
     private $stock;
     private $urlImagen;
     private $idEstadoProducto;
+    private $idCategoria;
 
     // Getters y Setters
     public function getIdProducto()
@@ -79,6 +80,17 @@ class Producto {
     public function setIdEstadoProducto($idEstadoProducto)
     {
         $this->idEstadoProducto = $idEstadoProducto;
+        return $this;
+    }
+
+    public function getIdCategoria()
+    {
+        return $this->idCategoria;
+    }
+
+    public function setIdCategoria($idCategoria)
+    {
+        $this->idCategoria = $idCategoria;
         return $this;
     }
 }

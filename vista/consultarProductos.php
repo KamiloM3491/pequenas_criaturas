@@ -1,0 +1,1 @@
+<h1>Consultar Productos</h1>
