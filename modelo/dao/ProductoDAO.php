@@ -181,4 +181,82 @@ class ProductoDAO {
         return $resultado;
     }
 
+    // OBTENER TODAS LAS CATEGORÍAS
+    function obtenerCategorias()
+    {
+        $sentencia = $this->cnn->prepare("
+            SELECT idCategoria, nombreDescripcion
+            FROM categoria
+            ORDER BY nombreDescripcion ASC
+        ");
+
+        $sentencia->execute();
+
+        return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // OBTENER TODOS LOS ESTADOS DE PRODUCTOS
+    function obtenerEstadosProducto()
+    {
+        $sentencia = $this->cnn->prepare("
+            SELECT idEstadoProducto, nombreEstado
+            FROM estadoproducto
+            ORDER BY nombreEstado ASC
+        ");
+
+        $sentencia->execute();
+
+        return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // OBTENER TODOS LOS PRODUCTOS ORDENADOS POR STOCK
+    function obtenerProductosOrdenadosPorStock()
+    {
+        $sentencia = $this->cnn->prepare("
+            SELECT
+                p.*,
+                c.nombreDescripcion AS nombreCategoria,
+                e.nombreEstado,
+                cp.idCosto,
+                cp.costoMateriales,
+                cp.tiempoProduccion,
+                cp.costoManoObra,
+                cp.porcentajeGanancia,
+                cp.precioFinal
+            FROM producto p
+            LEFT JOIN categoria c
+                ON p.idCategoria = c.idCategoria
+            LEFT JOIN estadoproducto e
+                ON p.idEstadoProducto = e.idEstadoProducto
+            LEFT JOIN costoproduccion cp
+                ON p.idProducto = cp.idProducto
+            ORDER BY p.stock ASC
+        ");
+
+        $sentencia->execute();
+
+        return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // OBTENER MULTIMEDIA DE UN PRODUCTO
+    function obtenerMultimediaPorProducto($idProducto)
+    {
+        $sentencia = $this->cnn->prepare("
+            SELECT
+                idMultimedia,
+                descripcion,
+                urlVideo,
+                idProducto
+            FROM multimedia
+            WHERE idProducto = :idProducto
+            ORDER BY idMultimedia ASC
+        ");
+
+        $sentencia->execute(array(
+            'idProducto' => $idProducto
+        ));
+
+        return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    }
+
 }

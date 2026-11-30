@@ -119,49 +119,59 @@ class UsuarioControl extends Sesion
             // var_dump($totalClientes);
             $usuariosClientes = $this->usuarioDAO->obtenerUsuariosPorRol(2);
             // var_dump($usuariosClientes);
+
             // INFORMACIÓN DE PRODUCTOS
             $totalProductos = $this->productoDAO->contarProductos();
             // var_dump($totalProductos);
             $productos = $this->productoDAO->obtenerProductos();
             // var_dump($productos);
+
             // INFORMACIÓN GENERAL DE PEDIDOS
             $totalPedidos = $this->pedidoDAO->contarPedidos();
             // var_dump($totalPedidos);
             $pedidos = $this->pedidoDAO->obtenerPedidos();
             // var_dump($pedidos);
+
             // PEDIDOS PENDIENTES
             $totalPedidosPendientes = $this->pedidoDAO->contarPedidosPorEstado('Pendiente');
             // var_dump($totalPedidosPendientes);
             $pedidosPendientes = $this->pedidoDAO->obtenerPedidosPorEstado('Pendiente');
             // var_dump($pedidosPendientes);
+
             // PEDIDOS ENVIADOS
             $totalPedidosEnviados = $this->pedidoDAO->contarPedidosPorEstado('Enviado');
             // var_dump($totalPedidosEnviados);
             $pedidosEnviados = $this->pedidoDAO->obtenerPedidosPorEstado('Enviado');
             // var_dump($pedidosEnviados);
+
             // PEDIDOS CANCELADOS
             $totalPedidosCancelados = $this->pedidoDAO->contarPedidosPorEstado('Cancelado');
             // var_dump($totalPedidosCancelados);
             $pedidosCancelados = $this->pedidoDAO->obtenerPedidosPorEstado('Cancelado');
             // var_dump($pedidosCancelados);
+
             // PRODUCTOS DISPONIBLES
             $totalProductosDisponibles = $this->productoDAO->contarProductosPorEstado('Disponible');
             // var_dump($totalProductosDisponibles);
             $productosDisponibles = $this->productoDAO->obtenerProductosPorEstado('Disponible');
             // var_dump($productosDisponibles);
+
             // PRODUCTOS AGOTADOS
             $totalProductosAgotados = $this->productoDAO->contarProductosPorEstado('Agotado');
             // var_dump($totalProductosAgotados);
             $productosAgotados = $this->productoDAO->obtenerProductosPorEstado('Agotado');
             // var_dump($productosAgotados);
+
             // PRODUCTOS INACTIVOS
             $totalProductosInactivos = $this->productoDAO->contarProductosPorEstado('Inactivo');
             // var_dump($totalProductosInactivos);
             $productosInactivos = $this->productoDAO->obtenerProductosPorEstado('Inactivo');
             // var_dump($productosInactivos);
+
             // CATEGORÍAS
             $totalCategorias = $this->productoDAO->contarCategorias();
             // var_dump($totalCategorias);
+
             // TOTAL DE PRODUCTOS POR CATEGORÍA
             $productosPorCategoria = $this->productoDAO->obtenerTotalProductosPorCategoria();
             // var_dump($productosPorCategoria);
@@ -176,6 +186,7 @@ class UsuarioControl extends Sesion
             //         $this->productoDAO->obtenerProductosPorCategoria($idCategoria);
             //         // var_dump($detalleProductosPorCategoria);
             // }
+
             // DETALLE DE PRODUCTOS POR CATEGORÍA
             $detalleProductosPorCategoria = array();
 
@@ -216,6 +227,7 @@ class UsuarioControl extends Sesion
             // var_dump($totalVentasMesActual);
             $ventasMesActual = $this->pagoDAO->obtenerVentasMesActual();
             // var_dump($ventasMesActual);
+
             // VENTAS DEL AÑO ACTUAL
             $totalVentasAnioActual = $this->pagoDAO->contarVentasAnioActual();
             // var_dump($totalVentasAnioActual);
@@ -314,6 +326,80 @@ class UsuarioControl extends Sesion
     function listarProductos()
     {
         if ($_SESSION['usuario']->getIdRol() == 1) {
+
+            // TODOS LOS PRODUCTOS
+            $totalProductos  = $this->productoDAO->contarProductos();
+            // var_dump($totalProductos );
+            // echo "<pre>";
+            // var_dump($totalProductos );
+            // echo "</pre>";
+
+            // TOTAL DE PRODUCTOS DISPONIBLES
+            $totalDisponibles = $this->productoDAO->contarProductosPorEstado('Disponible');
+            // var_dump($totalDisponibles );
+            // echo "<pre>";
+            // var_dump($totalDisponibles );
+            // echo "</pre>";
+
+            // TOTAL DE PRODUCTOS AGOTADOS
+            $totalAgotados = $this->productoDAO->contarProductosPorEstado('Agotado');
+            // var_dump($totalAgotados );
+            // echo "<pre>";
+            // var_dump($totalAgotados );
+            // echo "</pre>";
+
+            // TOTAL DE PRODUCTOS INHABILITADOS
+            $totalInactivos = $this->productoDAO->contarProductosPorEstado('Inactivo');
+            // var_dump($totalInactivos );
+            // echo "<pre>";
+            // var_dump($totalInactivos );
+            // echo "</pre>";
+
+            // TODOS LOS PRODUCTOS ORDENADOS POR STOCK
+            $productos = $this->productoDAO->obtenerProductosOrdenadosPorStock();
+            // var_dump($productos);
+            // echo "<pre>";
+            // var_dump($productos);
+            // echo "</pre>";
+
+            // CATEGORIAS
+            // $totalCategorias = $this->productoDAO->contarCategorias();
+            // var_dump($totalCategorias);
+            // echo "<pre>";
+            // var_dump($totalCategorias);
+            // echo "</pre>";
+
+            $categorias = $this->productoDAO->obtenerCategorias();
+            // var_dump($categorias);
+            // echo "<pre>";
+            // var_dump($categorias);
+            // echo "</pre>";
+
+            // ESTADOS DE PRODUCTOS
+            $estadosProducto = $this->productoDAO->obtenerEstadosProducto();
+            // var_dump($estadosProducto);
+            // echo "<pre>";
+            // var_dump($estadosProducto);
+            // echo "</pre>";
+
+            // ORDEN POR CANTIDAD STOCK
+            $productosStockBajo = $this->productoDAO->obtenerProductosStockBajo();
+            // var_dump($productosStockBajo);
+            // echo "<pre>";
+            // var_dump($productosStockBajo);
+            // echo "</pre>";
+
+            // MULTIMEDIA DE CADA PRODUCTO
+            $multimediaProductos = [];
+
+            foreach ($productos as $producto) {
+
+                $idProducto = $producto['idProducto'];
+
+                $multimediaProductos[$idProducto] =
+                    $this->productoDAO->obtenerMultimediaPorProducto($idProducto);
+
+            }
 
             include RUTA_PRINCIPAL . '/vista/consultarProductos.php';
 
