@@ -108,7 +108,7 @@
 
             <div class="dashboard-heading">
                 <div>
-                    <h1>Gestión de Productos</h1> 
+                    <h1>Gestión de Productos</h1>
                     <p>Administra y consulta los productos registrados en Pequeñas Criaturas.</p>
                 </div>
             </div>
@@ -169,7 +169,6 @@
                         <h2>Productos registrados</h2>
                         <p>Consulta la información y administra tus productos.</p>
                     </div>
-                    <!-- <i class="fas fa-boxes-stacked"></i> -->
                 </div>
 
                 <?php if (!empty($productos)): ?>
@@ -342,8 +341,8 @@
                     </table>
                 </div>
 
-                <!-- MODALES DE DETALLE -->
-                <?php foreach ($productos as $producto): ?>
+                                <!-- MODALES DE DETALLE -->
+                                <?php foreach ($productos as $producto): ?>
                     <?php
                         $idProducto = $producto['idProducto'];
                         $multimedia = $multimediaProductos[$idProducto] ?? [];
@@ -459,9 +458,32 @@
                         $imagenProducto = !empty($producto['urlImagen'])
                             ? $producto['urlImagen']
                             : RECURSOS_IMG_MARCA . '/producto.png';
+
+                        // Si el producto todavía no tiene registros multimedia,
+                        // se muestra un bloque vacío para poder crear el primero.
+                        $registrosMultimediaEdicion = !empty($multimedia)
+                            ? $multimedia
+                            : array(
+                                array(
+                                    'idMultimedia' => 'nuevo',
+                                    'descripcion' => '',
+                                    'urlImagen1' => null,
+                                    'urlImagen2' => null,
+                                    'urlImagen3' => null,
+                                    'urlImagen4' => null,
+                                    'urlVideo' => null,
+                                    'idProducto' => $idProducto
+                                )
+                            );
                     ?>
-                    <dialog id="modalEditarProducto<?= $idProducto ?>" class="modalDetalleProducto modalEditarProducto">
+
+                    <dialog
+                        id="modalEditarProducto<?= $idProducto ?>"
+                        class="modalDetalleProducto modalEditarProducto"
+                        data-producto="<?= htmlspecialchars($idProducto) ?>"
+                    >
                         <div class="contenidoModal">
+
                             <div class="encabezadoModal">
                                 <div>
                                     <span class="modal-subtitulo">Administración del catálogo</span>
@@ -471,31 +493,55 @@
                             </div>
 
                             <div class="cuerpoModal">
+
                                 <section>
                                     <h3><i class="fas fa-box"></i> Información del producto</h3>
 
                                     <div class="campoModal">
-                                        <label>ID del producto</label>
-                                        <input type="text" value="<?= htmlspecialchars($idProducto) ?>" readonly>
+                                        <label for="idProducto<?= $idProducto ?>">ID del producto</label>
+                                        <input
+                                            type="text"
+                                            id="idProducto<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($idProducto) ?>"
+                                            readonly
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="nombreProducto<?= $idProducto ?>">Nombre</label>
-                                        <input type="text" id="nombreProducto<?= $idProducto ?>" value="<?= htmlspecialchars($producto['nombre'] ?? '') ?>">
+                                        <input
+                                            type="text"
+                                            id="nombreProducto<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['nombre'] ?? '') ?>"
+                                            maxlength="100"
+                                            required
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="descripcionProducto<?= $idProducto ?>">Descripción</label>
-                                        <textarea id="descripcionProducto<?= $idProducto ?>" rows="4"><?= htmlspecialchars($producto['descripcion'] ?? '') ?></textarea>
+                                        <textarea
+                                            id="descripcionProducto<?= $idProducto ?>"
+                                            rows="4"
+                                            required
+                                        ><?= htmlspecialchars($producto['descripcion'] ?? '') ?></textarea>
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="stockProducto<?= $idProducto ?>">Stock</label>
-                                        <input type="number" id="stockProducto<?= $idProducto ?>" value="<?= htmlspecialchars($producto['stock'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="stockProducto<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['stock'] ?? '') ?>"
+                                            min="0"
+                                            step="1"
+                                            required
+                                        >
                                     </div>
 
                                     <div class="campoImagenProducto">
                                         <label>Imagen principal del producto</label>
+
                                         <div class="contenedorImagenEdicion">
                                             <img
                                                 src="<?= htmlspecialchars($imagenProducto) ?>"
@@ -506,17 +552,27 @@
                                         </div>
 
                                         <label for="nuevaImagen<?= $idProducto ?>">Cambiar imagen principal</label>
-                                        <input type="file" id="nuevaImagen<?= $idProducto ?>" accept="image/*">
-                                        <input type="hidden" id="urlImagenActual<?= $idProducto ?>" value="<?= htmlspecialchars($producto['urlImagen'] ?? '') ?>">
-                                        <p>Selecciona una imagen nueva para reemplazar la imagen principal actual.</p>
+                                        <input
+                                            type="file"
+                                            id="nuevaImagen<?= $idProducto ?>"
+                                            accept="image/jpeg,image/png,image/webp"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            id="urlImagenActual<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['urlImagen'] ?? '') ?>"
+                                        >
+
+                                        <p>Si no seleccionas una imagen nueva, se conservará la imagen principal actual.</p>
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="categoriaProducto<?= $idProducto ?>">Categoría</label>
-                                        <select id="categoriaProducto<?= $idProducto ?>">
+                                        <select id="categoriaProducto<?= $idProducto ?>" required>
                                             <?php foreach ($categorias as $categoria): ?>
                                                 <option
-                                                    value="<?= $categoria['idCategoria'] ?>"
+                                                    value="<?= htmlspecialchars($categoria['idCategoria']) ?>"
                                                     <?= $producto['idCategoria'] == $categoria['idCategoria'] ? 'selected' : '' ?>
                                                 >
                                                     <?= htmlspecialchars($categoria['nombreDescripcion']) ?>
@@ -527,10 +583,10 @@
 
                                     <div class="campoModal">
                                         <label for="estadoProducto<?= $idProducto ?>">Estado</label>
-                                        <select id="estadoProducto<?= $idProducto ?>">
+                                        <select id="estadoProducto<?= $idProducto ?>" required>
                                             <?php foreach ($estadosProducto as $estado): ?>
                                                 <option
-                                                    value="<?= $estado['idEstadoProducto'] ?>"
+                                                    value="<?= htmlspecialchars($estado['idEstadoProducto']) ?>"
                                                     <?= $producto['idEstadoProducto'] == $estado['idEstadoProducto'] ? 'selected' : '' ?>
                                                 >
                                                     <?= htmlspecialchars($estado['nombreEstado']) ?>
@@ -541,26 +597,24 @@
                                 </section>
 
                                 <section>
-                                    <h3><i class="fas fa-images"></i> Imágenes adicionales</h3>
-                                    <div class="contenedorImagenesAdicionales">
-                                        <p>Aquí se mostrarán las imágenes adicionales asociadas al producto.</p>
-                                        <div class="campoAgregarImagenes">
-                                            <label for="imagenesAdicionales<?= $idProducto ?>">Agregar imágenes</label>
-                                            <input type="file" id="imagenesAdicionales<?= $idProducto ?>" accept="image/*" multiple>
-                                        </div>
-                                        <div id="vistaPreviaImagenes<?= $idProducto ?>" class="vistaPreviaImagenes"></div>
-                                    </div>
-                                </section>
-
-                                <section>
                                     <h3><i class="fas fa-toggle-on"></i> Información del estado</h3>
+
                                     <div class="campoModal">
-                                        <label>ID del estado</label>
-                                        <input type="text" value="<?= htmlspecialchars($producto['idEstadoProducto'] ?? '') ?>" readonly>
+                                        <label>ID del estado actual</label>
+                                        <input
+                                            type="text"
+                                            value="<?= htmlspecialchars($producto['idEstadoProducto'] ?? '') ?>"
+                                            readonly
+                                        >
                                     </div>
+
                                     <div class="campoModal">
-                                        <label>Nombre del estado</label>
-                                        <input type="text" value="<?= htmlspecialchars($producto['nombreEstado'] ?? '') ?>" readonly>
+                                        <label>Nombre del estado actual</label>
+                                        <input
+                                            type="text"
+                                            value="<?= htmlspecialchars($producto['nombreEstado'] ?? '') ?>"
+                                            readonly
+                                        >
                                     </div>
                                 </section>
 
@@ -568,71 +622,207 @@
                                     <h3><i class="fas fa-coins"></i> Costos de producción</h3>
 
                                     <div class="campoModal">
-                                        <label>ID del costo</label>
-                                        <input type="text" value="<?= htmlspecialchars($producto['idCosto'] ?? '') ?>" readonly>
-                                    </div>
-
-                                    <div class="campoModal">
                                         <label for="costoMateriales<?= $idProducto ?>">Costo de materiales</label>
-                                        <input type="number" step="0.01" id="costoMateriales<?= $idProducto ?>" value="<?= htmlspecialchars($producto['costoMateriales'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="costoMateriales<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['costoMateriales'] ?? '') ?>"
+                                            min="0"
+                                            step="0.01"
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="tiempoProduccion<?= $idProducto ?>">Tiempo de producción (horas)</label>
-                                        <input type="number" step="0.01" id="tiempoProduccion<?= $idProducto ?>" value="<?= htmlspecialchars($producto['tiempoProduccion'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="tiempoProduccion<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['tiempoProduccion'] ?? '') ?>"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="costoManoObra<?= $idProducto ?>">Costo de mano de obra</label>
-                                        <input type="number" step="0.01" id="costoManoObra<?= $idProducto ?>" value="<?= htmlspecialchars($producto['costoManoObra'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="costoManoObra<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['costoManoObra'] ?? '') ?>"
+                                            min="0"
+                                            step="0.01"
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="porcentajeGanancia<?= $idProducto ?>">Porcentaje de ganancia</label>
-                                        <input type="number" step="0.01" id="porcentajeGanancia<?= $idProducto ?>" value="<?= htmlspecialchars($producto['porcentajeGanancia'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="porcentajeGanancia<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['porcentajeGanancia'] ?? '') ?>"
+                                            min="0"
+                                            step="0.01"
+                                        >
                                     </div>
 
                                     <div class="campoModal">
                                         <label for="precioFinal<?= $idProducto ?>">Precio final</label>
-                                        <input type="number" step="0.01" id="precioFinal<?= $idProducto ?>" value="<?= htmlspecialchars($producto['precioFinal'] ?? '') ?>">
+                                        <input
+                                            type="number"
+                                            id="precioFinal<?= $idProducto ?>"
+                                            value="<?= htmlspecialchars($producto['precioFinal'] ?? '') ?>"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                        >
                                     </div>
                                 </section>
 
                                 <section>
-                                    <h3><i class="fas fa-photo-film"></i> Multimedia</h3>
-                                    <?php if (!empty($multimedia)): ?>
-                                        <?php foreach ($multimedia as $elemento): ?>
-                                            <div class="elementoMultimedia">
-                                                <div class="campoModal">
-                                                    <label>ID multimedia</label>
-                                                    <input type="text" value="<?= htmlspecialchars($elemento['idMultimedia']) ?>" readonly>
-                                                </div>
-                                                <div class="campoModal">
-                                                    <label>Descripción</label>
-                                                    <textarea rows="3"><?= htmlspecialchars($elemento['descripcion'] ?? '') ?></textarea>
-                                                </div>
-                                                <div class="campoModal">
-                                                    <label>URL del video</label>
-                                                    <input type="text" value="<?= htmlspecialchars($elemento['urlVideo'] ?? '') ?>">
-                                                </div>
-                                                <div class="campoModal">
-                                                    <label>ID del producto asociado</label>
-                                                    <input type="text" value="<?= htmlspecialchars($elemento['idProducto']) ?>" readonly>
-                                                </div>
+                                    <h3><i class="fas fa-photo-film"></i> Archivos multimedia</h3>
+
+                                    <?php foreach ($registrosMultimediaEdicion as $elemento): ?>
+                                        <?php $idMultimedia = $elemento['idMultimedia']; ?>
+
+                                        <div
+                                            class="elementoMultimedia"
+                                            data-id-multimedia="<?= htmlspecialchars($idMultimedia) ?>"
+                                        >
+                                            <div class="campoModal">
+                                                <label>
+                                                    <?= $idMultimedia === 'nuevo' ? 'Nuevo registro multimedia' : 'ID multimedia' ?>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value="<?= $idMultimedia === 'nuevo' ? 'Se asignará al guardar' : htmlspecialchars($idMultimedia) ?>"
+                                                    readonly
+                                                >
                                             </div>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <p>Este producto no tiene registros multimedia.</p>
-                                    <?php endif; ?>
+
+                                            <div class="campoModal">
+                                                <label for="descripcionMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>">
+                                                    Descripción multimedia
+                                                </label>
+                                                <textarea
+                                                    id="descripcionMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>"
+                                                    class="descripcionMultimedia"
+                                                    rows="3"
+                                                    data-id-multimedia="<?= htmlspecialchars($idMultimedia) ?>"
+                                                ><?= htmlspecialchars($elemento['descripcion'] ?? '') ?></textarea>
+                                            </div>
+
+                                            <div class="contenedorImagenesAdicionales">
+                                                <h4>Imágenes adicionales</h4>
+
+                                                <?php
+                                                    $camposImagenesEdicion = array(
+                                                        'urlImagen1',
+                                                        'urlImagen2',
+                                                        'urlImagen3',
+                                                        'urlImagen4'
+                                                    );
+                                                ?>
+
+                                                <?php foreach ($camposImagenesEdicion as $indiceImagen => $campoImagen): ?>
+                                                    <?php $urlImagenMultimedia = $elemento[$campoImagen] ?? ''; ?>
+
+                                                    <div class="campoImagenMultimedia">
+                                                        <label for="imagenMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>_<?= $indiceImagen + 1 ?>">
+                                                            Imagen adicional <?= $indiceImagen + 1 ?>
+                                                        </label>
+
+                                                        <?php if (!empty($urlImagenMultimedia)): ?>
+                                                            <img
+                                                                src="<?= htmlspecialchars($urlImagenMultimedia) ?>"
+                                                                alt="Imagen adicional <?= $indiceImagen + 1 ?>"
+                                                                class="imagenMultimediaActual imagenEditarProducto"
+                                                                style="display:block;"
+                                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                                            >
+                                                            <p class="mensajeImagenError" style="display:none;">No se pudo cargar esta imagen.</p>
+                                                        <?php else: ?>
+                                                            <img
+                                                                src=""
+                                                                alt="Vista previa de imagen adicional"
+                                                                class="imagenMultimediaActual imagenEditarProducto"
+                                                                style="display:none;"
+                                                            >
+                                                        <?php endif; ?>
+
+                                                        <p class="mensajeImagenVacia" <?= !empty($urlImagenMultimedia) ? 'style="display:none;"' : '' ?>>
+                                                            No hay una imagen registrada en este espacio.
+                                                        </p>
+
+                                                        <input
+                                                            type="file"
+                                                            id="imagenMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>_<?= $indiceImagen + 1 ?>"
+                                                            class="inputImagenMultimedia"
+                                                            data-id-multimedia="<?= htmlspecialchars($idMultimedia) ?>"
+                                                            data-campo="<?= $campoImagen ?>"
+                                                            accept="image/jpeg,image/png,image/webp"
+                                                        >
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+
+                                            <div class="campoModal">
+                                                <label for="videoMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>">
+                                                    Video del producto
+                                                </label>
+
+                                                <?php if (!empty($elemento['urlVideo'])): ?>
+                                                    <video
+                                                        class="videoMultimediaActual"
+                                                        controls
+                                                        preload="metadata"
+                                                        style="width:100%; max-width:480px; max-height:280px; background:#000;"
+                                                    >
+                                                        <source src="<?= htmlspecialchars($elemento['urlVideo']) ?>">
+                                                        Tu navegador no puede reproducir este video.
+                                                    </video>
+                                                <?php else: ?>
+                                                    <p class="mensajeVideoVacio">No hay un video registrado.</p>
+                                                    <video
+                                                        class="videoMultimediaActual"
+                                                        controls
+                                                        preload="metadata"
+                                                        style="display:none; width:100%; max-width:480px; max-height:280px; background:#000;"
+                                                    ></video>
+                                                <?php endif; ?>
+
+                                                <input
+                                                    type="file"
+                                                    id="videoMultimedia_<?= $idProducto ?>_<?= htmlspecialchars($idMultimedia) ?>"
+                                                    class="inputVideoMultimedia"
+                                                    data-id-multimedia="<?= htmlspecialchars($idMultimedia) ?>"
+                                                    accept="video/mp4,video/webm,video/ogg"
+                                                >
+
+                                                <p>Si no seleccionas un video nuevo, se conservará el video actual.</p>
+                                            </div>
+
+                                            <div class="campoModal">
+                                                <label>ID del producto asociado</label>
+                                                <input type="text" value="<?= htmlspecialchars($idProducto) ?>" readonly>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
                                 </section>
+
                             </div>
 
                             <div class="pieModal">
                                 <button type="button" class="btnCancelarEdicion">Cancelar</button>
-                                <button type="button" class="btnActualizarProducto">
+                                <button
+                                    type="button"
+                                    class="btnActualizarProducto"
+                                    data-producto="<?= htmlspecialchars($idProducto) ?>"
+                                >
                                     <i class="fas fa-save"></i> Actualizar información
                                 </button>
                             </div>
+
                         </div>
                     </dialog>
                 <?php endforeach; ?>
@@ -662,7 +852,15 @@
                             </div>
 
                             <div class="pieModal">
-                                <button type="button" class="btnConfirmarCambioEstado">Sí, continuar</button>
+                                <!-- <button type="button" class="btnConfirmarCambioEstado">Sí, continuar</button> -->
+                                <button
+                                    type="button"
+                                    class="btnConfirmarCambioEstado"
+                                    data-producto="<?= htmlspecialchars($idProducto) ?>"
+                                    data-accion="<?= ($producto['nombreEstado'] ?? '') === 'Inactivo' ? 'activar' : 'inactivar' ?>"
+                                >
+                                    Sí, continuar
+                                </button>
                                 <button type="button" class="btnNoCambiarEstado">No, cancelar</button>
                             </div>
                         </div>
@@ -778,227 +976,548 @@
 <script src="<?= RECURSOS_JS . '/validacion.js' ?>"></script>
 
 <script>
-$(document).ready(function () {
+    $(document).ready(function () {
 
-    // MENÚ RESPONSIVE
-    $('#menuToggle').on('click', function () {
-        $('#adminSidebar').toggleClass('sidebar-open');
-    });
-
-    $('.sidebar-link').on('click', function () {
-        if (window.innerWidth <= 1050) {
-            $('#adminSidebar').removeClass('sidebar-open');
-        }
-    });
-
-    // PAGINACIÓN Y FILTROS
-    const filasPorPagina = 10;
-    const filas = $('#tablaProductos tr');
-
-    const campoBusqueda = $('#buscarProducto');
-    const botonBuscar = $('#btnBuscarProducto');
-    const botonAnterior = $('#anterior');
-    const botonSiguiente = $('#siguiente');
-    const numerosPaginas = $('#numerosPaginas');
-    const paginacion = $('#paginacionProductos');
-    const cantidadProductos = $('#cantidadProductos');
-
-    let productosFiltrados = filas;
-    let paginaActual = 1;
-
-    function normalizarTexto(texto) {
-        return String(texto ?? '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .trim();
-    }
-
-    function mostrarPagina(pagina) {
-        const totalFilas = productosFiltrados.length;
-        const totalPaginas = Math.ceil(totalFilas / filasPorPagina);
-
-        paginaActual = Math.min(Math.max(pagina, 1), totalPaginas);
-
-        filas.hide();
-
-        const inicio = (paginaActual - 1) * filasPorPagina;
-        const fin = inicio + filasPorPagina;
-
-        productosFiltrados.slice(inicio, fin).show();
-
-        cantidadProductos.text(
-            'Mostrando ' + (inicio + 1) + ' a ' +
-            Math.min(fin, totalFilas) + ' de ' + totalFilas + ' productos'
-        );
-
-        botonAnterior.prop('disabled', paginaActual <= 1);
-        botonSiguiente.prop('disabled', paginaActual >= totalPaginas);
-
-        numerosPaginas.empty();
-
-        for (let i = 1; i <= totalPaginas; i++) {
-            const boton = $('<button>', {
-                type: 'button',
-                text: i
-            });
-
-            if (i === paginaActual) {
-                boton.addClass('pagina-actual');
-            }
-
-            boton.on('click', function () {
-                mostrarPagina(i);
-            });
-
-            numerosPaginas.append(boton);
-        }
-
-        paginacion.toggle(totalFilas > filasPorPagina);
-    }
-
-    function buscarProductos() {
-        const textoBusqueda = normalizarTexto(campoBusqueda.val());
-        const categoriaSeleccionada = normalizarTexto($('#buscarCategoria').val());
-        const estadoSeleccionado = normalizarTexto($('#buscarEstado').val());
-
-        productosFiltrados = filas.filter(function () {
-            const fila = $(this);
-
-            const nombre = normalizarTexto(fila.attr('data-nombre'));
-            const categoria = normalizarTexto(fila.attr('data-categoria'));
-            const estado = normalizarTexto(fila.attr('data-estado'));
-
-            return (
-                (!textoBusqueda || nombre.includes(textoBusqueda)) &&
-                (!categoriaSeleccionada || categoria === categoriaSeleccionada) &&
-                (!estadoSeleccionado || estado === estadoSeleccionado)
-            );
+        // MENÚ RESPONSIVE
+        $('#menuToggle').on('click', function () {
+            $('#adminSidebar').toggleClass('sidebar-open');
         });
 
-        if (productosFiltrados.length > 0) {
-            mostrarPagina(1);
-        } else {
+        $('.sidebar-link').on('click', function () {
+            if (window.innerWidth <= 1050) {
+                $('#adminSidebar').removeClass('sidebar-open');
+            }
+        });
+
+        // PAGINACIÓN Y FILTROS
+        const filasPorPagina = 10;
+        const filas = $('#tablaProductos tr');
+
+        const campoBusqueda = $('#buscarProducto');
+        const botonBuscar = $('#btnBuscarProducto');
+        const botonAnterior = $('#anterior');
+        const botonSiguiente = $('#siguiente');
+        const numerosPaginas = $('#numerosPaginas');
+        const paginacion = $('#paginacionProductos');
+        const cantidadProductos = $('#cantidadProductos');
+
+        let productosFiltrados = filas;
+        let paginaActual = 1;
+
+        function normalizarTexto(texto) {
+            return String(texto ?? '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function mostrarPagina(pagina) {
+            const totalFilas = productosFiltrados.length;
+            const totalPaginas = Math.ceil(totalFilas / filasPorPagina);
+
+            paginaActual = Math.min(Math.max(pagina, 1), totalPaginas);
+
             filas.hide();
-            paginacion.hide();
-            cantidadProductos.text('No se encontraron productos.');
+
+            const inicio = (paginaActual - 1) * filasPorPagina;
+            const fin = inicio + filasPorPagina;
+
+            productosFiltrados.slice(inicio, fin).show();
+
+            cantidadProductos.text(
+                'Mostrando ' + (inicio + 1) + ' a ' +
+                Math.min(fin, totalFilas) + ' de ' + totalFilas + ' productos'
+            );
+
+            botonAnterior.prop('disabled', paginaActual <= 1);
+            botonSiguiente.prop('disabled', paginaActual >= totalPaginas);
+
+            numerosPaginas.empty();
+
+            for (let i = 1; i <= totalPaginas; i++) {
+                const boton = $('<button>', {
+                    type: 'button',
+                    text: i
+                });
+
+                if (i === paginaActual) {
+                    boton.addClass('pagina-actual');
+                }
+
+                boton.on('click', function () {
+                    mostrarPagina(i);
+                });
+
+                numerosPaginas.append(boton);
+            }
+
+            paginacion.toggle(totalFilas > filasPorPagina);
         }
-    }
 
-    botonBuscar.on('click', buscarProductos);
+        function buscarProductos() {
+            const textoBusqueda = normalizarTexto(campoBusqueda.val());
+            const categoriaSeleccionada = normalizarTexto($('#buscarCategoria').val());
+            const estadoSeleccionado = normalizarTexto($('#buscarEstado').val());
 
-    campoBusqueda.on('keypress', function (evento) {
-        if (evento.which === 13) {
-            evento.preventDefault();
+            productosFiltrados = filas.filter(function () {
+                const fila = $(this);
+
+                const nombre = normalizarTexto(fila.attr('data-nombre'));
+                const categoria = normalizarTexto(fila.attr('data-categoria'));
+                const estado = normalizarTexto(fila.attr('data-estado'));
+
+                return (
+                    (!textoBusqueda || nombre.includes(textoBusqueda)) &&
+                    (!categoriaSeleccionada || categoria === categoriaSeleccionada) &&
+                    (!estadoSeleccionado || estado === estadoSeleccionado)
+                );
+            });
+
+            if (productosFiltrados.length > 0) {
+                mostrarPagina(1);
+            } else {
+                filas.hide();
+                paginacion.hide();
+                cantidadProductos.text('No se encontraron productos.');
+            }
+        }
+
+        botonBuscar.on('click', buscarProductos);
+
+        campoBusqueda.on('keypress', function (evento) {
+            if (evento.which === 13) {
+                evento.preventDefault();
+                buscarProductos();
+            }
+        });
+
+        $('#buscarCategoria, #buscarEstado').on('change', buscarProductos);
+
+        $('#btnLimpiarFiltros').on('click', function () {
+            campoBusqueda.val('');
+            $('#buscarCategoria').val('');
+            $('#buscarEstado').val('');
             buscarProductos();
-        }
-    });
+        });
 
-    $('#buscarCategoria, #buscarEstado').on('change', buscarProductos);
+        botonAnterior.on('click', function () {
+            if (paginaActual > 1) mostrarPagina(paginaActual - 1);
+        });
 
-    $('#btnLimpiarFiltros').on('click', function () {
-        campoBusqueda.val('');
-        $('#buscarCategoria').val('');
-        $('#buscarEstado').val('');
-        buscarProductos();
-    });
+        botonSiguiente.on('click', function () {
+            const totalPaginas = Math.ceil(productosFiltrados.length / filasPorPagina);
+            if (paginaActual < totalPaginas) mostrarPagina(paginaActual + 1);
+        });
 
-    botonAnterior.on('click', function () {
-        if (paginaActual > 1) mostrarPagina(paginaActual - 1);
-    });
+        // APERTURA DE MODALES
+        $('.btnVerDetalle').on('click', function () {
+            const id = $(this).data('producto');
+            const modal = document.getElementById('modalProducto' + id);
+            if (modal) modal.showModal();
+        });
 
-    botonSiguiente.on('click', function () {
-        const totalPaginas = Math.ceil(productosFiltrados.length / filasPorPagina);
-        if (paginaActual < totalPaginas) mostrarPagina(paginaActual + 1);
-    });
+        $('.btnEditarProducto').on('click', function () {
+            const id = $(this).data('producto');
+            const modal = document.getElementById('modalEditarProducto' + id);
+            if (modal) modal.showModal();
+        });
 
-    // APERTURA DE MODALES
-    $('.btnVerDetalle').on('click', function () {
-        const id = $(this).data('producto');
-        const modal = document.getElementById('modalProducto' + id);
-        if (modal) modal.showModal();
-    });
+        $('.btnEditarDesdeDetalle').on('click', function () {
+            const id = $(this).data('producto');
+            const modalDetalle = $(this).closest('dialog')[0];
+            const modalEditar = document.getElementById('modalEditarProducto' + id);
 
-    $('.btnEditarProducto').on('click', function () {
-        const id = $(this).data('producto');
-        const modal = document.getElementById('modalEditarProducto' + id);
-        if (modal) modal.showModal();
-    });
+            if (modalDetalle) modalDetalle.close();
+            if (modalEditar) modalEditar.showModal();
+        });
 
-    $('.btnEditarDesdeDetalle').on('click', function () {
-        const id = $(this).data('producto');
-        const modalDetalle = $(this).closest('dialog')[0];
-        const modalEditar = document.getElementById('modalEditarProducto' + id);
+        $('.btnCambiarEstadoProducto').on('click', function () {
+            const id = $(this).data('producto');
+            const modal = document.getElementById('modalEstadoProducto' + id);
+            if (modal) modal.showModal();
+        });
 
-        if (modalDetalle) modalDetalle.close();
-        if (modalEditar) modalEditar.showModal();
-    });
+        // CIERRE DE MODALES
+        $('.btnCerrarModal, .btnCancelarEdicion, .btnNoCambiarEstado').on('click', function () {
+            const modal = $(this).closest('dialog')[0];
+            if (modal) modal.close();
+        });
 
-    $('.btnCambiarEstadoProducto').on('click', function () {
-        const id = $(this).data('producto');
-        const modal = document.getElementById('modalEstadoProducto' + id);
-        if (modal) modal.showModal();
-    });
+        $('dialog').on('click', function (evento) {
+            if (evento.target === this) this.close();
+        });
 
-    // CIERRE DE MODALES
-    $('.btnCerrarModal, .btnCancelarEdicion, .btnNoCambiarEstado').on('click', function () {
-        const modal = $(this).closest('dialog')[0];
-        if (modal) modal.close();
-    });
 
-    $('dialog').on('click', function (evento) {
-        if (evento.target === this) this.close();
-    });
+        // CAMBIAR ESTADO DEL PRODUCTO MEDIANTE AJAX
+        $('.btnConfirmarCambioEstado').on('click', function () {
 
-    // VISTA PREVIA DE IMAGEN PRINCIPAL
-    $('input[type="file"][id^="nuevaImagen"]').on('change', function () {
-        const archivo = this.files[0];
-        if (!archivo) return;
+            const boton = $(this);
+            const idProducto = boton.data('producto');
+            const accion = boton.data('accion');
 
-        const id = this.id.replace('nuevaImagen', '');
-        const imagen = document.querySelector(
-            '#modalEditarProducto' + id + ' .imagenEditarProducto'
-        );
+            const modal = document.getElementById('modalEstadoProducto' + idProducto);
 
-        if (imagen) {
+            if (!modal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No se encontró el modal del producto.'
+                });
+                return;
+            }
+
+            // DETERMINAR LA RUTA SEGÚN LA ACCIÓN
+            let url = '';
+
+            if (accion === 'inactivar') {
+                url = '<?= INACTIVAR_PRODUCTO['url'] ?>';
+            } else if (accion === 'activar') {
+                url = '<?= ACTIVAR_PRODUCTO['url'] ?>';
+            } else {
+                Swal.fire({
+                    target: modal,
+                    icon: 'error',
+                    title: 'Acción no válida.'
+                });
+                return;
+            }
+
+            boton.prop('disabled', true);
+            boton.html('<i class="fas fa-spinner fa-spin"></i> Procesando...');
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: {
+                    idProducto: idProducto
+                },
+                dataType: 'json',
+
+                success: function (respuesta) {
+
+                    if (respuesta.status === 'OK') {
+
+                        Swal.fire({
+                            target: modal,
+                            icon: respuesta.icon || 'success',
+                            title: respuesta.title,
+                            text: respuesta.text || '',
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false
+                        }).then(function () {
+
+                            modal.close();
+
+                            window.location.reload();
+
+                        });
+
+                    } else {
+
+                        Swal.fire({
+                            target: modal,
+                            icon: respuesta.icon || 'error',
+                            title: respuesta.title || 'No fue posible cambiar el estado.',
+                            text: respuesta.text || '',
+                            confirmButtonText: 'Aceptar'
+                        });
+
+                    }
+                },
+
+                error: function (xhr) {
+
+                    let mensaje = 'Ocurrió un error al comunicarse con el servidor.';
+
+                    if (xhr.responseJSON && xhr.responseJSON.text) {
+                        mensaje = xhr.responseJSON.text;
+                    } else if (xhr.responseText) {
+                        console.error(xhr.responseText);
+                    }
+
+                    Swal.fire({
+                        target: modal,
+                        icon: 'error',
+                        title: 'Error al cambiar el estado del producto',
+                        text: mensaje
+                    });
+
+                },
+
+                complete: function () {
+
+                    boton.prop('disabled', false);
+                    boton.text('Sí, continuar');
+
+                }
+            });
+        });
+
+
+        // VISTA PREVIA DE IMAGEN PRINCIPAL
+        $('input[type="file"][id^="nuevaImagen"]').on('change', function () {
+            const archivo = this.files[0];
+            if (!archivo) return;
+
+            const id = this.id.replace('nuevaImagen', '');
+            const imagen = document.querySelector(
+                '#modalEditarProducto' + id + ' .imagenEditarProducto'
+            );
+
+            if (imagen) {
+                if (imagen.dataset.objectUrl) {
+                    URL.revokeObjectURL(imagen.dataset.objectUrl);
+                }
+
+                const objectUrl = URL.createObjectURL(archivo);
+                imagen.src = objectUrl;
+                imagen.dataset.objectUrl = objectUrl;
+            }
+        });
+
+        // VISTA PREVIA DE IMÁGENES MULTIMEDIA
+        $('.inputImagenMultimedia').on('change', function () {
+            const archivo = this.files[0];
+            if (!archivo) return;
+
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Formato no permitido',
+                    text: 'Selecciona una imagen JPG, PNG o WEBP.'
+                });
+                this.value = '';
+                return;
+            }
+
+            const contenedor = $(this).closest('.campoImagenMultimedia');
+            const imagen = contenedor.find('.imagenMultimediaActual')[0];
+            const mensaje = contenedor.find('.mensajeImagenVacia');
+
+            if (!imagen) return;
+
             if (imagen.dataset.objectUrl) {
                 URL.revokeObjectURL(imagen.dataset.objectUrl);
             }
 
             const objectUrl = URL.createObjectURL(archivo);
             imagen.src = objectUrl;
+            imagen.style.display = 'block';
             imagen.dataset.objectUrl = objectUrl;
-        }
-    });
 
-    // VISTA PREVIA DE IMÁGENES ADICIONALES
-    $('input[type="file"][id^="imagenesAdicionales"]').on('change', function () {
-        const archivos = Array.from(this.files || []);
-        const id = this.id.replace('imagenesAdicionales', '');
-        const contenedor = document.getElementById('vistaPreviaImagenes' + id);
-
-        if (!contenedor) return;
-
-        contenedor.innerHTML = '';
-
-        archivos.forEach(function (archivo) {
-            if (!archivo.type.startsWith('image/')) return;
-
-            const imagen = document.createElement('img');
-            imagen.src = URL.createObjectURL(archivo);
-            imagen.alt = 'Vista previa de imagen adicional';
-            imagen.classList.add('imagenAdicionalPreview');
-
-            contenedor.appendChild(imagen);
+            mensaje.hide();
+            contenedor.find('.mensajeImagenError').hide();
         });
+
+        // VISTA PREVIA DEL VIDEO MULTIMEDIA
+        $('.inputVideoMultimedia').on('change', function () {
+            const archivo = this.files[0];
+            if (!archivo) return;
+
+            if (!['video/mp4', 'video/webm', 'video/ogg'].includes(archivo.type)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Formato no permitido',
+                    text: 'Selecciona un video MP4, WEBM u OGG.'
+                });
+                this.value = '';
+                return;
+            }
+
+            const contenedor = $(this).closest('.campoModal');
+            const video = contenedor.find('.videoMultimediaActual')[0];
+            const mensaje = contenedor.find('.mensajeVideoVacio');
+
+            if (!video) return;
+
+            if (video.dataset.objectUrl) {
+                URL.revokeObjectURL(video.dataset.objectUrl);
+            }
+
+            const objectUrl = URL.createObjectURL(archivo);
+            video.pause();
+            video.src = objectUrl;
+            video.load();
+            video.style.display = 'block';
+            video.dataset.objectUrl = objectUrl;
+
+            mensaje.hide();
+        });
+
+        // ACTUALIZAR PRODUCTO MEDIANTE AJAX
+        $('.btnActualizarProducto').on('click', function () {
+            const boton = $(this);
+            const idProducto = String(boton.data('producto'));
+            const modal = document.getElementById('modalEditarProducto' + idProducto);
+
+            if (!modal) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No se encontró el formulario de edición.'
+                });
+                return;
+            }
+
+            const nombre = $('#nombreProducto' + idProducto).val().trim();
+            const descripcion = $('#descripcionProducto' + idProducto).val().trim();
+            const stock = $('#stockProducto' + idProducto).val();
+            const idCategoria = $('#categoriaProducto' + idProducto).val();
+            const idEstadoProducto = $('#estadoProducto' + idProducto).val();
+            const tiempoProduccion = $('#tiempoProduccion' + idProducto).val();
+            const precioFinal = $('#precioFinal' + idProducto).val();
+
+            if (!nombre || !descripcion || stock === '' || !idCategoria ||
+                !idEstadoProducto || tiempoProduccion === '' || precioFinal === '') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Completa los campos obligatorios.'
+                });
+                return;
+            }
+
+            if (!Number.isInteger(Number(stock)) || Number(stock) < 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Ingresa una cantidad de stock válida.'
+                });
+                return;
+            }
+
+            if (Number(tiempoProduccion) < 0 || Number(precioFinal) < 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'El tiempo y el precio deben ser iguales o mayores a cero.'
+                });
+                return;
+            }
+
+            const formulario = new FormData();
+
+            formulario.append('idProducto', idProducto);
+            formulario.append('nombre', nombre);
+            formulario.append('descripcion', descripcion);
+            formulario.append('stock', stock);
+            formulario.append('idCategoria', idCategoria);
+            formulario.append('idEstadoProducto', idEstadoProducto);
+
+            formulario.append('costoMateriales', $('#costoMateriales' + idProducto).val());
+            formulario.append('tiempoProduccion', tiempoProduccion);
+            formulario.append('costoManoObra', $('#costoManoObra' + idProducto).val());
+            formulario.append('porcentajeGanancia', $('#porcentajeGanancia' + idProducto).val());
+            formulario.append('precioFinal', precioFinal);
+            formulario.append('urlImagenActual', $('#urlImagenActual' + idProducto).val());
+
+            const imagenPrincipal = $('#nuevaImagen' + idProducto)[0];
+            if (imagenPrincipal && imagenPrincipal.files.length > 0) {
+                formulario.append('imagenPrincipal', imagenPrincipal.files[0]);
+            }
+
+            // DESCRIPCIÓN, IMÁGENES Y VIDEO DE CADA REGISTRO MULTIMEDIA
+            $(modal).find('.elementoMultimedia').each(function () {
+                const bloque = $(this);
+                const idMultimedia = String(bloque.data('id-multimedia'));
+
+                formulario.append(
+                    'descripcionMultimedia_' + idMultimedia,
+                    bloque.find('.descripcionMultimedia').val() || ''
+                );
+
+                bloque.find('.inputImagenMultimedia').each(function () {
+                    if (this.files && this.files.length > 0) {
+                        const campo = $(this).data('campo');
+
+                        formulario.append(
+                            'imagenMultimedia_' + idMultimedia + '_' + campo,
+                            this.files[0]
+                        );
+                    }
+                });
+
+                const video = bloque.find('.inputVideoMultimedia')[0];
+
+                if (video && video.files && video.files.length > 0) {
+                    formulario.append(
+                        'videoMultimedia_' + idMultimedia,
+                        video.files[0]
+                    );
+                }
+            });
+
+            boton.prop('disabled', true);
+            boton.html('<i class="fas fa-spinner fa-spin"></i> Actualizando...');
+
+            $.ajax({
+                url: '<?= EDITAR_PRODUCTO['url'] ?>',
+                type: 'POST',
+                data: formulario,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+
+                success: function (respuesta) {
+                    if (respuesta.status === 'OK') {
+
+                        Swal.fire({
+                            target: modal,
+                            icon: respuesta.icon || 'success',
+                            title: respuesta.title || 'Producto actualizado correctamente.',
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false
+                        }).then(function () {
+
+                            // Cerrar el modal después de cerrar SweetAlert2.
+                            modal.close();
+
+                            // Recargar la página para visualizar los cambios.
+                            window.location.reload();
+
+                        });
+
+                    } else {
+
+                        Swal.fire({
+                            target: modal,
+                            icon: respuesta.icon || 'error',
+                            title: respuesta.title || 'No fue posible actualizar el producto.',
+                            text: respuesta.text || '',
+                            confirmButtonText: 'Aceptar',
+                            allowOutsideClick: false
+                        });
+
+                    }
+                },
+
+                error: function (xhr) {
+                    let mensaje = 'Ocurrió un error al comunicarse con el servidor.';
+
+                    if (xhr.responseJSON && xhr.responseJSON.text) {
+                        mensaje = xhr.responseJSON.text;
+                    } else if (xhr.responseText) {
+                        console.error(xhr.responseText);
+                    }
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error al actualizar el producto',
+                        text: mensaje
+                    });
+                },
+
+                complete: function () {
+                    boton.prop('disabled', false);
+                    boton.html('<i class="fas fa-save"></i> Actualizar información');
+                }
+            });
+        });
+
+        // CARGA INICIAL
+        if (filas.length) {
+            buscarProductos();
+        }
+
     });
-
-    // CARGA INICIAL
-    if (filas.length) {
-        buscarProductos();
-    }
-
-});
 </script>
 
 </body>

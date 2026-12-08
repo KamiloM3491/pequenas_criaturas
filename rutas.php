@@ -6,8 +6,9 @@ define('RECURSOS_CSS', PROYECTO . 'vista/css');
 define('RECURSOS_JS', PROYECTO . 'vista/js');
 define('RECURSOS_IMG_MARCA', PROYECTO . 'vista/imagenes/marca');
 define('RECURSOS_IMG', PROYECTO . 'vista/imagenes');
-define('RECURSOS_IMG_PRODUCTOS', PROYECTO . '/vista/imagenes/productos');
-define('RECURSOS_IMG_PRODUCTOS_VIDEOS', PROYECTO . '/vista/imagenes/productos/videos');
+define('RECURSOS_IMG_PRODUCTOS', PROYECTO . 'vista/imagenes/productos');
+define('RECURSOS_IMG_PRODUCTOS_IMG', RECURSOS_IMG_PRODUCTOS . '/img');
+define('RECURSOS_IMG_PRODUCTOS_VIDEOS', RECURSOS_IMG_PRODUCTOS . '/videos');
 define('RECURSOS_PLUGINS', PROYECTO . 'vista/plugins');
 define('URL_PRINCIPAL', PROYECTO . 'index.php');
 define('URL_INICIAR_SESION', URL_PRINCIPAL . '/vista/iniciarSesion.php');
@@ -93,11 +94,11 @@ define('REGISTRAR_PRODUCTOS', array(
     'url' => URL_PRINCIPAL . '/admin/registrar-productos/guardar'
 ));
 
-define('REGISTRAR_PRODUCTOS_VIDEOS', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'registrarProductosVideos',
-    'url' => URL_PRINCIPAL . '/admin/registrar-productos/guardar-video'
-));
+// define('REGISTRAR_PRODUCTOS_VIDEOS', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'registrarProductosVideos',
+//     'url' => URL_PRINCIPAL . '/admin/registrar-productos/guardar-video'
+// ));
 
 define('LISTAR_PRODUCTOS', array(
     'clase' => 'UsuarioControl',
@@ -105,11 +106,11 @@ define('LISTAR_PRODUCTOS', array(
     'url' => URL_PRINCIPAL . '/admin/consultar-productos'
 ));
 
-define('LISTAR_PRODUCTO_ID', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'consultarProductoID',
-    'url' => URL_PRINCIPAL . '/admin/consultar-producto/id'
-));
+// define('LISTAR_PRODUCTO_ID', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'consultarProductoID',
+//     'url' => URL_PRINCIPAL . '/admin/consultar-producto/id'
+// ));
 
 define('EDITAR_PRODUCTO', array(
     'clase' => 'UsuarioControl',
@@ -129,30 +130,30 @@ define('ACTIVAR_PRODUCTO', array(
     'url' => URL_PRINCIPAL . '/admin/consultar-producto/activar'
 ));
 
-define('ELIMINAR_PRODUCTO', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'eliminarProducto',
-    'url' => URL_PRINCIPAL . '/admin/consultar-producto/eliminar'
-));
+// define('ELIMINAR_PRODUCTO', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'eliminarProducto',
+//     'url' => URL_PRINCIPAL . '/admin/consultar-producto/eliminar'
+// ));
 
-define('INACTIVAR_PRODUCTO_VIDEO', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'inactivarProductoVideo',
-    'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/inactivar'
-));
+// define('INACTIVAR_PRODUCTO_VIDEO', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'inactivarProductoVideo',
+//     'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/inactivar'
+// ));
 
-// FLUJO MULTIMEDIA
-define('ACTIVAR_PRODUCTO_VIDEO', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'activarProductoVideo',
-    'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/activar'
-));
+// // FLUJO MULTIMEDIA
+// define('ACTIVAR_PRODUCTO_VIDEO', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'activarProductoVideo',
+//     'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/activar'
+// ));
 
-define('ELIMINAR_PRODUCTO_VIDEO', array(
-    'clase' => 'UsuarioControl',
-    'metodo' => 'eliminarProductoVideo',
-    'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/eliminar'
-));
+// define('ELIMINAR_PRODUCTO_VIDEO', array(
+//     'clase' => 'UsuarioControl',
+//     'metodo' => 'eliminarProductoVideo',
+//     'url' => URL_PRINCIPAL . '/admin/consultar-producto-video/eliminar'
+// ));
 
 
 // FLUJO REGISTRAR USUARIO

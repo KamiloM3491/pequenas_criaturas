@@ -8,7 +8,7 @@ El proyecto está desarrollado con PHP y MySQL, utilizando el patrón de arquite
 
 La aplicación cuenta con una estructura de acceso a datos mediante PDO y clases DAO, así como objetos de valor (VO) para representar las entidades del sistema.
 
-Actualmente, el desarrollo se encuentra enfocado en la construcción del módulo administrativo y sus funcionalidades de gestión.
+Actualmente, el desarrollo se encuentra enfocado en la construcción de los módulos administrativos y las funcionalidades de gestión de productos, usuarios y procesos relacionados con la operación de la tienda.
 
 ## Tecnologías utilizadas
 
@@ -20,6 +20,8 @@ Actualmente, el desarrollo se encuentra enfocado en la construcción del módulo
 - **JavaScript:** funcionalidades e interacciones del lado del cliente.
 - **jQuery:** manipulación del DOM y manejo de eventos.
 - **Bootstrap:** diseño responsive y componentes de interfaz.
+- **SweetAlert2:** visualización de alertas y mensajes de confirmación.
+- **Font Awesome:** biblioteca de iconos.
 - **Dompdf:** biblioteca incorporada al proyecto para la generación de documentos PDF.
 - **XAMPP:** entorno de desarrollo local.
 - **Git y GitHub:** control de versiones y alojamiento del repositorio.
@@ -30,6 +32,7 @@ La aplicación está organizada de acuerdo con el patrón MVC y separa las respo
 
 ```text
 pequenas_criaturas/
+
 │
 ├── control/
 │   ├── ClienteControl.php
@@ -81,6 +84,7 @@ pequenas_criaturas/
 │   ├── calcularCostos.php
 │   ├── consultarProductos.php
 │   ├── generarReportes.php
+│   ├── gestionPedidos.php
 │   ├── iniciarSesion.php
 │   ├── listarClientes.php
 │   ├── miPerfil.php
@@ -116,7 +120,7 @@ pequenas_criaturas/
 Para ejecutar el proyecto en un entorno local se requiere:
 
 - PHP 8 o superior.
-- MySQL.
+- MySQL o MariaDB.
 - Servidor Apache.
 - XAMPP o un entorno equivalente.
 - Extensión PDO para PHP y controlador PDO MySQL habilitados.
@@ -215,7 +219,7 @@ rutas.php
 
 En este archivo se definen las constantes utilizadas para identificar las rutas, sus clases de control y los métodos encargados de atender cada solicitud.
 
-La definición de rutas se encuentra parcialmente implementada y continúa en desarrollo.
+La definición e implementación de las rutas continúa en desarrollo a medida que se incorporan nuevas funcionalidades a la aplicación.
 
 ## Funcionalidades implementadas
 
@@ -228,7 +232,7 @@ Actualmente, el proyecto cuenta con los siguientes componentes y funcionalidades
 - Desarrollo de las clases DAO para el acceso a datos.
 - Conexión a MySQL mediante PDO.
 - Carga automática de clases.
-- Definición parcial de las rutas de navegación.
+- Definición de rutas de navegación.
 
 ### Gestión de usuarios
 
@@ -243,6 +247,7 @@ Actualmente, el proyecto cuenta con los siguientes componentes y funcionalidades
 - Consulta de información general de productos.
 - Consulta de la cantidad total de productos.
 - Consulta de cantidades de productos clasificadas por estado.
+- Consulta de indicadores relacionados con el inventario.
 
 ### Gestión de productos
 
@@ -252,28 +257,37 @@ Actualmente, el proyecto cuenta con los siguientes componentes y funcionalidades
 - Filtro por estado.
 - Combinación de los criterios de búsqueda.
 - Paginación de productos directamente en la tabla de consulta.
+- Visualización de indicadores y estadísticas de productos.
 - Modal para visualizar el detalle de un producto.
 - Modal para editar la información de un producto.
+- Actualización de información mediante solicitudes AJAX.
 - Modal para habilitar e inhabilitar productos.
-
-**Nota:** los modales de edición y cambio de estado cuentan con su interfaz implementada, pero todavía está pendiente desarrollar la funcionalidad que permita actualizar la información y modificar el estado de los productos en la base de datos.
+- Confirmación de las operaciones de cambio de estado.
+- Actualización del estado de los productos mediante solicitudes AJAX.
+- Control de disponibilidad según la cantidad de existencias.
+- Reactivación de productos considerando su stock: los productos con existencias pasan al estado Disponible y aquellos sin existencias pasan al estado Agotado.
 
 ### Diseño e interfaz
 
 - Diseño de interfaces de escritorio.
 - Adaptación responsive para dispositivos móviles.
 - Implementación de Bootstrap.
+- Uso de jQuery para la interacción con los componentes de la interfaz.
+- Implementación de SweetAlert2 para alertas, confirmaciones y mensajes de respuesta.
+- Integración de Font Awesome para los iconos.
 - Adaptación de las interfaces a los diseños realizados previamente en las evidencias del proyecto.
 
 ## Estado actual del proyecto
 
-El proyecto **Pequeñas Criaturas** se encuentra en desarrollo. Aunque ya cuenta con una estructura MVC, clases de acceso a datos, objetos de valor y funcionalidades iniciales de autenticación y administración, todavía existen componentes y procesos pendientes de implementación.
+El proyecto **Pequeñas Criaturas** se encuentra en desarrollo. Cuenta con una estructura MVC, clases de acceso a datos, objetos de valor y funcionalidades iniciales de autenticación y administración.
+
+El módulo administrativo ha avanzado especialmente en la gestión de productos, incluyendo consulta, filtrado, paginación, edición y control de estados según las existencias disponibles.
+
+Todavía existen componentes y procesos pendientes de implementación e integración para completar el funcionamiento general de la aplicación.
 
 ### Funcionalidades pendientes
 
 - Completar la definición e implementación de las rutas restantes.
-- Implementar la actualización de productos desde el modal de edición.
-- Implementar la habilitación e inhabilitación de productos en la base de datos.
 - Continuar con el desarrollo de los módulos de gestión de pedidos y sus detalles.
 - Completar los procesos relacionados con los pagos.
 - Desarrollar las funcionalidades del carrito de compras y el proceso de compra.
@@ -289,6 +303,10 @@ El estado de cada funcionalidad puede cambiar a medida que avance el desarrollo 
 El proyecto utiliza Git para el control de versiones y GitHub como plataforma de alojamiento del repositorio.
 
 Para consultar los cambios y versiones del proyecto, se puede acceder al historial de commits del repositorio.
+
+Repositorio:
+
+https://github.com/KamiloM3491/pequenas_criaturas
 
 ## Contribuciones
 

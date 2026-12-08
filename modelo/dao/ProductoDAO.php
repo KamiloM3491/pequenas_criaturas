@@ -209,7 +209,36 @@ class ProductoDAO {
         return $sentencia->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // OBTENER TODOS LOS PRODUCTOS ORDENADOS POR STOCK
+    // FUNIONAAA
+    // // OBTENER TODOS LOS PRODUCTOS ORDENADOS POR STOCK
+    // function obtenerProductosOrdenadosPorStock()
+    // {
+    //     $sentencia = $this->cnn->prepare("
+    //         SELECT
+    //             p.*,
+    //             c.nombreDescripcion AS nombreCategoria,
+    //             e.nombreEstado,
+    //             cp.idCosto,
+    //             cp.costoMateriales,
+    //             cp.tiempoProduccion,
+    //             cp.costoManoObra,
+    //             cp.porcentajeGanancia,
+    //             cp.precioFinal
+    //         FROM producto p
+    //         LEFT JOIN categoria c
+    //             ON p.idCategoria = c.idCategoria
+    //         LEFT JOIN estadoproducto e
+    //             ON p.idEstadoProducto = e.idEstadoProducto
+    //         LEFT JOIN costoproduccion cp
+    //             ON p.idProducto = cp.idProducto
+    //         ORDER BY p.stock ASC
+    //     ");
+
+    //     $sentencia->execute();
+
+    //     return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    // }
+
     function obtenerProductosOrdenadosPorStock()
     {
         $sentencia = $this->cnn->prepare("
@@ -229,7 +258,11 @@ class ProductoDAO {
             LEFT JOIN estadoproducto e
                 ON p.idEstadoProducto = e.idEstadoProducto
             LEFT JOIN costoproduccion cp
-                ON p.idProducto = cp.idProducto
+                ON cp.idCosto = (
+                    SELECT MAX(cp2.idCosto)
+                    FROM costoproduccion cp2
+                    WHERE cp2.idProducto = p.idProducto
+                )
             ORDER BY p.stock ASC
         ");
 
@@ -238,13 +271,36 @@ class ProductoDAO {
         return $sentencia->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // // OBTENER MULTIMEDIA DE UN PRODUCTO
+    // function obtenerMultimediaPorProducto($idProducto) {
+    //     $sentencia = $this->cnn->prepare("
+    //         SELECT
+    //             idMultimedia,
+    //             descripcion,
+    //             urlVideo,
+    //             idProducto
+    //         FROM multimedia
+    //         WHERE idProducto = :idProducto
+    //         ORDER BY idMultimedia ASC
+    //     ");
+
+    //     $sentencia->execute(array(
+    //         'idProducto' => $idProducto
+    //     ));
+
+    //     return $sentencia->fetchAll(PDO::FETCH_ASSOC);
+    // }
+
     // OBTENER MULTIMEDIA DE UN PRODUCTO
-    function obtenerMultimediaPorProducto($idProducto)
-    {
+    function obtenerMultimediaPorProducto($idProducto) {
         $sentencia = $this->cnn->prepare("
             SELECT
                 idMultimedia,
                 descripcion,
+                urlImagen1,
+                urlImagen2,
+                urlImagen3,
+                urlImagen4,
                 urlVideo,
                 idProducto
             FROM multimedia
@@ -258,5 +314,124 @@ class ProductoDAO {
 
         return $sentencia->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // REGISTRAR PRODUCTO
+    function insertarProducto($nombre, $descripcion, $stock, $urlImagen, $idEstadoProducto, $idCategoria)
+    {
+        $sentencia = $this->cnn->prepare("
+            INSERT INTO producto (
+                nombre,
+                descripcion,
+                stock,
+                urlImagen,
+                idEstadoProducto,
+                idCategoria
+            )
+            VALUES (
+                :nombre,
+                :descripcion,
+                :stock,
+                :urlImagen,
+                :idEstadoProducto,
+                :idCategoria
+            )
+        ");
+
+        $resultado = $sentencia->execute(array(
+            'nombre' => $nombre,
+            'descripcion' => $descripcion,
+            'stock' => $stock,
+            'urlImagen' => $urlImagen,
+            'idEstadoProducto' => $idEstadoProducto,
+            'idCategoria' => $idCategoria
+        ));
+
+        if ($resultado) {
+            return $this->cnn->lastInsertId();
+        }
+
+        return false;
+    }
+
+    // ACTUALIZAR PRODUCTO
+    function actualizarProducto($idProducto, $nombre, $descripcion, $stock, $urlImagen, $idEstadoProducto, $idCategoria)
+    {
+        $sentencia = $this->cnn->prepare("
+            UPDATE producto
+            SET
+                nombre = :nombre,
+                descripcion = :descripcion,
+                stock = :stock,
+                urlImagen = :urlImagen,
+                idEstadoProducto = :idEstadoProducto,
+                idCategoria = :idCategoria
+            WHERE idProducto = :idProducto
+        ");
+
+        return $sentencia->execute(array(
+            'nombre' => $nombre,
+            'descripcion' => $descripcion,
+            'stock' => $stock,
+            'urlImagen' => $urlImagen,
+            'idEstadoProducto' => $idEstadoProducto,
+            'idCategoria' => $idCategoria,
+            'idProducto' => $idProducto
+        ));
+    }
+
+    // FUNCIONA
+    // // ACTUALIZAR ESTADO DE UN PRODUCTO
+    // function actualizarEstadoProducto($idProducto, $idEstadoProducto)
+    // {
+    //     $sentencia = $this->cnn->prepare("
+    //         UPDATE producto
+    //         SET idEstadoProducto = :idEstadoProducto
+    //         WHERE idProducto = :idProducto
+    //     ");
+
+    //     return $sentencia->execute(array(
+    //         'idEstadoProducto' => $idEstadoProducto,
+    //         'idProducto' => $idProducto
+    //     ));
+    // }
+
+
+    // ACTUALIZAR ESTADO DE UN PRODUCTO
+    function actualizarEstadoProducto($idProducto, $idEstadoProducto)
+    {
+        // Si se va a activar el producto, determinar su estado según el stock.
+        if ($idEstadoProducto == 1) {
+
+            $sentencia = $this->cnn->prepare("
+                SELECT stock
+                FROM producto
+                WHERE idProducto = :idProducto
+            ");
+
+            $sentencia->execute(array(
+                'idProducto' => $idProducto
+            ));
+
+            $producto = $sentencia->fetch(PDO::FETCH_ASSOC);
+
+            if (!$producto) {
+                return false;
+            }
+
+            $idEstadoProducto = ($producto['stock'] > 0) ? 1 : 2;
+        }
+
+        $sentencia = $this->cnn->prepare("
+            UPDATE producto
+            SET idEstadoProducto = :idEstadoProducto
+            WHERE idProducto = :idProducto
+        ");
+
+        return $sentencia->execute(array(
+            'idEstadoProducto' => $idEstadoProducto,
+            'idProducto' => $idProducto
+        ));
+    }
+
 
 }

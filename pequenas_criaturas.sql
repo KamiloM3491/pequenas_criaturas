@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 30-11-2026 a las 03:31:40
+-- Tiempo de generación: 04-12-2026 a las 16:01:41
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -195,6 +195,10 @@ CREATE TABLE `itemcarrito` (
 CREATE TABLE `multimedia` (
   `idMultimedia` int(11) NOT NULL,
   `descripcion` text DEFAULT NULL,
+  `urlImagen1` varchar(255) DEFAULT NULL,
+  `urlImagen2` varchar(255) DEFAULT NULL,
+  `urlImagen3` varchar(255) DEFAULT NULL,
+  `urlImagen4` varchar(255) DEFAULT NULL,
   `urlVideo` varchar(255) DEFAULT NULL,
   `idProducto` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

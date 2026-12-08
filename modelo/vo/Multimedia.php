@@ -5,6 +5,10 @@ namespace modelo\vo;
 class Multimedia {
     private $idMultimedia;
     private $descripcion;
+    private $urlImagen1;
+    private $urlImagen2;
+    private $urlImagen3;
+    private $urlImagen4;
     private $urlVideo;
     private $idProducto;
 
@@ -29,6 +33,56 @@ class Multimedia {
     public function setDescripcion($descripcion)
     {
         $this->descripcion = $descripcion;
+        return $this;
+    }
+
+    public function getUrlImagen1()
+    {
+        return $this->urlImagen1;
+    }
+
+    public function setUrlImagen1($urlImagen1)
+    {
+        $this->urlImagen1 = $urlImagen1;
+        return $this;
+    }
+
+    public function getUrlImagen2()
+    {
+        return $this->urlImagen2;
+    }
+
+    public function setUrlImagen2($urlImagen2)
+    {
+        $this->urlImagen2 = $urlImagen2;
+        return $this;
+    }
+
+    public function setUrlImagen1($urlImagen1)
+    {
+        $this->urlImagen1 = $urlImagen1;
+        return $this;
+    }
+
+    public function getUrlImagen3()
+    {
+        return $this->urlImagen3;
+    }
+
+    public function setUrlImagen3($urlImagen3)
+    {
+        $this->urlImagen3 = $urlImagen3;
+        return $this;
+    }
+
+    public function getUrlImagen4()
+    {
+        return $this->urlImagen4;
+    }
+
+    public function setUrlImagen4($urlImagen4)
+    {
+        $this->urlImagen4 = $urlImagen4;
         return $this;
     }
 
